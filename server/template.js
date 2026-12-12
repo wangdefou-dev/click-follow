@@ -45,7 +45,11 @@ export const CSS = (W, H) => `
 html,body { width:${W}px; height:${H}px; overflow:hidden; background:var(--bg); }
 #root { position:relative; width:${W}px; height:${H}px; overflow:hidden; background:var(--bg); font-family:"Noto", sans-serif; color:var(--cream); }
 .abs { position:absolute; }
-#you { position:absolute; opacity:0; transform-origin:50% 100%; }
+#you { position:absolute; opacity:0; transform-origin:50% 100%;
+  /* 生图模型不支持透明背景时是纯色方图，左右和上边渐隐，免得露出方框 */
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 6%);
+  -webkit-mask-composite:source-in; mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 6%);
+  mask-composite:intersect; }
 #kicker { font-weight:600; color:#b9b1a6; opacity:0; white-space:nowrap; }
 #head { font-weight:900; line-height:1.1; letter-spacing:-0.01em; opacity:0; white-space:nowrap; }
 #head em { font-style:normal; color:var(--hot); }
