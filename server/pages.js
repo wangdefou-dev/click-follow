@@ -51,6 +51,7 @@ ${script}
 
 // 首页演示视频放在 public/demo/（不进仓库），没有就不显示这一块
 const hasDemo = () => fs.existsSync(path.join(ROOT, "public/demo/douyin.mp4"));
+const hasDemoFaces = () => FACES.every((f) => fs.existsSync(path.join(ROOT, `public/demo/faces/${f.id}.webp`)));
 
 export function homePage(q) {
   const ts = config.turnstileSite ? `<div class="cf-turnstile" data-sitekey="${esc(config.turnstileSite)}" data-theme="light" style="margin-top:12px"></div>` : "";
@@ -84,6 +85,8 @@ ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div
     <video src="/demo/douyin.mp4" poster="/demo/douyin.jpg" controls playsinline preload="none" width="1080" height="1920"></video>
     <video src="/demo/bilibili.mp4" poster="/demo/bilibili.jpg" controls playsinline preload="none" width="1920" height="1080"></video>
   </div>
+  ${hasDemoFaces() ? `<h3 class="demo-h">同一张照片生成的 8 个表情</h3>
+  <div class="faces demo-faces">${FACES.map((f) => `<figure><img class="zoom" src="/demo/faces/${f.id}.webp" alt="${f.label}" width="768" height="768" loading="lazy"><figcaption>${f.label}</figcaption></figure>`).join("")}</div>` : ""}
 </div></section>` : ""}`;
   return layout({
     title: "片尾工坊：一张照片批量生成各平台引导关注片尾",
