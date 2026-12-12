@@ -52,7 +52,7 @@ ssh "$HOST" "set -e
   docker tag endcard-studio:$TAG endcard-studio:latest
   docker compose up -d
   ok=
-  for i in \$(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4390/ && ok=1 && break; sleep 2; done
+  for i in \$(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:4390/ && ok=1 && break; sleep 2; done
   if [ -z \"\$ok\" ]; then
     echo '!! 新版本没起来，退回上一版'
     docker tag endcard-studio:prev endcard-studio:latest
