@@ -6,6 +6,9 @@ import { FACES, PLATFORMS } from "./platforms.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const REPO = "https://github.com/wangdefou-dev/endcard-studio";
+const SITE = "https://wangdefou.com";
+const X = "https://x.com/wangdefou";
+const X_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`;
 const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#b4321f"/><path d="M24 19 L46 32 L24 45 Z" fill="#fffdf9"/></svg>';
 
 function layout({ title, desc, path, body, nav = "home", script = "" }) {
@@ -35,10 +38,10 @@ function layout({ title, desc, path, body, nav = "home", script = "" }) {
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/">${LOGO}片尾工坊</a>
-  <nav><a href="/" class="${nav === "home" ? "on" : ""}">首页</a><a href="${REPO}" rel="noopener">开源代码</a></nav>
+  <nav><a href="/" class="${nav === "home" ? "on" : ""}">首页</a><a href="${REPO}" rel="noopener">开源代码</a><a href="${SITE}" rel="noopener">得否</a><a href="${X}" rel="noopener" class="x" aria-label="得否的 X">${X_ICON}<span>关注</span></a></nav>
 </div></header>
 <main>${body}</main>
-<footer><div class="wrap"><span>片尾工坊 · 得否出品</span><a href="${REPO}" rel="noopener">GitHub 开源（MIT）</a><span>上传的照片和成片保留 ${config.retainDays} 天后自动删除</span></div></footer>
+<footer><div class="wrap"><span>片尾工坊 · <a href="${SITE}" rel="noopener">得否</a>出品</span><a href="${X}" rel="noopener">X @wangdefou</a><a href="${REPO}" rel="noopener">GitHub 开源（MIT）</a><span>上传的照片和成片保留 ${config.retainDays} 天后自动删除</span></div></footer>
 <div id="lb" hidden><img alt="大图"></div>
 <script src="/common.js" defer></script>
 ${script}
