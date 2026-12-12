@@ -107,6 +107,7 @@ details.more summary{cursor:pointer;font-weight:800}
 @media(max-width:680px){.wrap.hero{padding-top:44px}.hero h1{font-size:clamp(28px,8.2vw,40px)}.hero .lead{margin-top:24px;font-size:clamp(13px,3.9vw,17px)}.hero .steps{margin-top:28px}}
 @media(max-width:680px){.wrap{padding:0 20px}.steps,.plats,.row2{grid-template-columns:1fr}.g4,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{gap:14px}.demo{grid-template-columns:1fr}.demo video:first-child{max-width:260px;margin:0 auto}}
 
-.demo-h{font-size:20px;margin:36px 0 14px}
+.demo-h{font-size:20px;margin:32px 0 14px}.demo-h:first-of-type{margin-top:24px}
+.demo-faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .demo-faces figure{margin:0}.demo-faces img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:12px;background:#171415;cursor:zoom-in}
 .demo-faces figcaption{font-size:14px;color:var(--muted);text-align:center;margin-top:6px}

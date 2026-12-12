@@ -80,13 +80,14 @@ export function homePage(q) {
 </div>
 ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div class="wrap">
   <h2>做出来是这样的</h2>
-  <p class="muted" style="margin:0 0 20px">竖版给抖音、视频号、小红书，横版给 B站、YouTube、X。每个平台的引导动作都不一样。</p>
+  ${hasDemoFaces() ? `<h3 class="demo-h">一张照片生成 8 个表情</h3>
+  <div class="demo-faces">${FACES.map((f) => `<figure><img class="zoom" src="/demo/faces/${f.id}.webp" alt="${f.label}" width="768" height="768" loading="lazy"><figcaption>${f.label}</figcaption></figure>`).join("")}</div>
+  <h3 class="demo-h">再做成各平台的片尾</h3>` : ""}
+  <p class="muted" style="margin:0 0 16px">竖版给抖音、视频号、小红书，横版给 B站、YouTube、X。每个平台的引导动作都不一样。</p>
   <div class="demo">
     <video src="/demo/douyin.mp4" poster="/demo/douyin.jpg" controls playsinline preload="none" width="1080" height="1920"></video>
     <video src="/demo/bilibili.mp4" poster="/demo/bilibili.jpg" controls playsinline preload="none" width="1920" height="1080"></video>
   </div>
-  ${hasDemoFaces() ? `<h3 class="demo-h">同一张照片生成的 8 个表情</h3>
-  <div class="faces demo-faces">${FACES.map((f) => `<figure><img class="zoom" src="/demo/faces/${f.id}.webp" alt="${f.label}" width="768" height="768" loading="lazy"><figcaption>${f.label}</figcaption></figure>`).join("")}</div>` : ""}
 </div></section>` : ""}`;
   return layout({
     title: "片尾工坊：一张照片批量生成各平台引导关注片尾",
