@@ -20,7 +20,7 @@ export const AVATAR_PROMPT =
 let transparentOk = true; // 模型不支持透明背景时自动改用纯色背景，之后都不再尝试
 
 // 余额或额度用完时也返回 429，但重试没用
-const NO_RETRY = new Set(["credit_balance_exhausted", "insufficient_quota", "billing_hard_limit_reached"]);
+const NO_RETRY = new Set(["model_not_found", "credit_balance_exhausted", "insufficient_quota", "billing_hard_limit_reached"]);
 
 class ImageError extends Error {}
 export { ImageError };
@@ -107,6 +107,7 @@ export function explain(e) {
   if (e?.code === "moderation_blocked" || /safety|moderation/i.test(m)) return "这张照片没有通过图片安全审核，换一张清晰的本人正面照试试。";
   if (NO_RETRY.has(e?.code)) return "站点的生图余额用完了，站长充值后就能用，请晚点再来。";
   if (e?.status === 429) return "生图服务现在太忙，过几分钟再试。";
+  if (e?.code === "model_not_found") return "站点的生图模型暂时不可用，请联系站长。";
   if (e?.status === 401) return "服务器的生图密钥失效了，请联系站长。";
   return "生成失败：" + m.slice(0, 200);
 }
