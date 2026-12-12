@@ -1,0 +1,27 @@
+{
+  "name": "endcard-studio",
+  "version": "0.1.0",
+  "description": "片尾工坊：上传一张照片生成一组表情，填上各平台账号名，批量生成抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾视频。",
+  "type": "module",
+  "license": "MIT",
+  "author": "得否",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "setup": "node scripts/fetch-font.mjs && sh scripts/make-sfx.sh",
+    "dev": "node --env-file-if-exists=.env server/index.js",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.0",
+    "gsap": "^3.13.0",
+    "hono": "^4.7.0",
+    "hyperframes": "0.10.4",
+    "subset-font": "^2.4.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wangdefou-dev/endcard-studio.git"
+  }
+}

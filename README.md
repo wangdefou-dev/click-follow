@@ -1,0 +1,60 @@
+# 片尾工坊
+
+上传一张本人照片，生成 8 个表情；填上各平台的账号名，一次做好抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾视频。
+
+Upload one photo, get 8 expression portraits, and batch-render "follow me" end cards for Douyin, WeChat Channels, Xiaohongshu, Bilibili, YouTube and X.
+
+![片尾工坊](public/og.png)
+
+## 能做什么
+
+- **一张照片出一组表情**：指向你、点赞、惊讶、思考、大笑、挥手、比心、嘘，外加一张头像。每张都能单独下载。
+- **每个平台的动作都不一样**：抖音点关注，视频号转给朋友，小红书先收藏，B站一键三连，YouTube 订阅加小铃铛，X 点赞、转帖、收藏。
+- **竖版横版一次出齐**：抖音、视频号、小红书是 1080×1920，B站、YouTube、X 是 1920×1080，每条 5–7 秒，带点击音效。
+- **可选口播**：填上自己的 Fish Audio 密钥，再传一段 10–60 秒的录音，就会用你的声音念片尾，另出一份有口播版。克隆的声音用完就删。
+- **成片页可以直接分享**：视频和表情都能单独下载，也能全部打包下载。
+
+## 自己部署
+
+需要 Docker，和一个 OpenAI API 密钥（生成表情用）。
+
+```bash
+git clone https://github.com/wangdefou-dev/endcard-studio.git
+cd endcard-studio
+cp .env.example .env          # 填上 OPENAI_API_KEY
+docker build -t endcard-studio:latest .
+docker compose up -d          # 打开 http://127.0.0.1:4390
+```
+
+不用 Docker 的话，要先装好 Node.js 22.13 以上、ffmpeg 和 zip：
+
+```bash
+npm install
+npm run setup                 # 下载思源黑体、合成音效
+npm run dev
+```
+
+本地调试可以不调 OpenAI：把 `point.png`、`thumb.png`……`avatar.png` 放进一个目录，在 `.env` 里写 `MOCK_IMAGES_DIR=那个目录`。
+
+## 配置
+
+都在 `.env` 里，见 [.env.example](.env.example)。常用的几个：
+
+- `OPENAI_IMAGE_MODEL`、`OPENAI_IMAGE_QUALITY`：生图模型和质量。模型不支持透明背景时，会自动改成和片尾同色的纯色背景。
+- `PER_IP_DAILY`、`GLOBAL_DAILY`：每个 IP 每天、全站每天能生成几次表情，用来控制生图费用。
+- `RETAIN_DAYS`：照片和成片保留几天。原照片在表情生成完就删除。
+- `TURNSTILE_SITE_KEY`、`TURNSTILE_SECRET_KEY`：可选，Cloudflare 人机验证。
+
+每次生成会调用 9 次图像编辑接口（8 个表情加 1 张头像），费用按你选的模型和质量计算。
+
+## 改样式、加平台
+
+- 平台文案、动作、点击时间、口播稿：`server/platforms.js`
+- 片尾版式和动画：`server/template.js`（HyperFrames 合成页，GSAP 动画）
+- 表情种类和生图提示词：`server/platforms.js` 的 `FACES`、`server/openai.js`
+
+## 致谢与许可
+
+代码以 MIT 许可发布。渲染用 [HyperFrames](https://github.com/heygen-com/hyperframes)（Apache-2.0），动画用 [GSAP](https://gsap.com)，字体是思源黑体 Noto Sans SC（SIL OFL 1.1），音效由 `scripts/make-sfx.sh` 用 ffmpeg 合成。
+
+作者：得否

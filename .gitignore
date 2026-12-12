@@ -1,0 +1,6 @@
+node_modules/
+data/
+.env
+assets/fonts/*.ttf
+public/demo/
+.DS_Store

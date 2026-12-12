@@ -1,0 +1,159 @@
+// 服务端拼的页面：首页、工作台、成片页
+import fs from "node:fs";
+import path from "node:path";
+import { ROOT, config } from "./config.js";
+import { FACES, PLATFORMS } from "./platforms.js";
+
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const REPO = "https://github.com/wangdefou-dev/endcard-studio";
+const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#b4321f"/><path d="M24 19 L46 32 L24 45 Z" fill="#fffdf9"/></svg>';
+
+function layout({ title, desc, path, body, nav = "home", script = "" }) {
+  const url = config.siteUrl + path;
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="${esc(url)}">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:image" content="${esc(config.siteUrl)}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f3ee">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">${LOGO}片尾工坊</a>
+  <nav><a href="/" class="${nav === "home" ? "on" : ""}">首页</a><a href="${REPO}" rel="noopener">开源代码</a></nav>
+</div></header>
+<main>${body}</main>
+<footer><div class="wrap"><span>片尾工坊 · 得否出品</span><a href="${REPO}" rel="noopener">GitHub 开源（MIT）</a><span>上传的照片和成片保留 ${config.retainDays} 天后自动删除</span></div></footer>
+<div id="lb" hidden><img alt="大图"></div>
+<script src="/common.js" defer></script>
+${script}
+</body>
+</html>`;
+}
+
+// 首页演示视频放在 public/demo/（不进仓库），没有就不显示这一块
+const hasDemo = () => fs.existsSync(path.join(ROOT, "public/demo/douyin.mp4"));
+
+export function homePage(q) {
+  const ts = config.turnstileSite ? `<div class="cf-turnstile" data-sitekey="${esc(config.turnstileSite)}" data-theme="light" style="margin-top:12px"></div>` : "";
+  const left = q.ok ? `今天还能免费生成 ${Math.min(q.ipLeft, q.allLeft)} 次` : (q.allLeft <= 0 ? "今天的免费额度已经用完，明天再来" : "你今天的次数用完了，明天再来");
+  const body = `
+<div class="wrap hero">
+  <div>
+    <h1>一张照片，<br><em>六个平台</em>的片尾</h1>
+    <p class="lead">上传一张本人照片，先生成一组表情；再填上各平台的账号名，一次出齐抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾。免费、开源。</p>
+    <div class="steps">
+      <div class="step"><span class="no">01</span><h3>传照片</h3><p>正脸、光线好的半身照效果最好。</p></div>
+      <div class="step"><span class="no">02</span><h3>得到 8 个表情</h3><p>指向你、点赞、惊讶、比心……都能单独下载。</p></div>
+      <div class="step"><span class="no">03</span><h3>批量出片尾</h3><p>每个平台填账号名，竖版横版一次做好。</p></div>
+    </div>
+  </div>
+  <form class="panel" id="up" autocomplete="off">
+    <h2>上传照片</h2>
+    <p class="muted small" style="margin:0 0 14px">JPG、PNG 或 WebP，不超过 ${config.maxUploadMb}MB。只能用你本人的照片。</p>
+    <label class="drop" id="drop"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+      <span id="dropText"><b>点这里选照片</b><br><span class="muted small">也可以直接拖进来</span></span></label>
+    <label class="check"><input type="checkbox" name="consent" required>这是我本人的照片，我同意用它生成表情和片尾视频。</label>
+    ${ts}
+    <div class="bar"><button class="btn btn-accent" ${q.ok ? "" : "disabled"}>生成表情</button><span class="muted small">${left}</span></div>
+    <p class="err" id="err" hidden></p>
+  </form>
+</div>
+${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div class="wrap">
+  <h2>做出来是这样的</h2>
+  <p class="muted" style="margin:0 0 20px">竖版给抖音、视频号、小红书，横版给 B站、YouTube、X。每个平台的引导动作都不一样。</p>
+  <div class="demo">
+    <video src="/demo/douyin.mp4" poster="/demo/douyin.jpg" controls playsinline preload="none" width="1080" height="1920"></video>
+    <video src="/demo/bilibili.mp4" poster="/demo/bilibili.jpg" controls playsinline preload="none" width="1920" height="1080"></video>
+  </div>
+</div></section>` : ""}`;
+  return layout({
+    title: "片尾工坊：一张照片批量生成各平台引导关注片尾",
+    desc: "上传一张本人照片生成 8 个表情，填上账号名，一次做好抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾视频。免费开源。",
+    path: "/", body,
+    script: (config.turnstileSite ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : "") + '<script src="/home.js" defer></script>',
+  });
+}
+
+export function studioPage(id) {
+  const plats = PLATFORMS.map((p) => ({ id: p.id, label: p.label, orient: p.orient }));
+  const body = `
+<section><div class="wrap">
+  <h1 style="font-size:clamp(28px,3.4vw,42px)">你的<em>片尾工作台</em></h1>
+  <p class="status" id="status" style="margin-top:14px"></p>
+  <div class="faces" id="faces" style="margin-top:18px"></div>
+  <form id="cfg" hidden style="margin-top:36px">
+    <h2>每个平台填一下</h2>
+    <p class="muted" style="margin:0 0 16px">先在这里填一次，会同步到所有平台；个别平台不一样再单独改。不想要的平台取消勾选。</p>
+    <div class="row2 panel" style="padding:18px 20px;margin-bottom:16px">
+      <label class="field"><span>账号名</span><input id="allName" maxlength="24" placeholder="比如：得否"></label>
+      <label class="field"><span>第二行（简介或 @用户名）</span><input id="allDesc" maxlength="40" placeholder="比如：每天学一点用得上的AI工具"></label>
+    </div>
+    <div class="plats" id="plats"></div>
+    <details class="more" id="voiceBox">
+      <summary>加上你自己的口播（可选，用你的 Fish Audio 密钥）</summary>
+      <p class="muted small">上传一段 10–60 秒、只有你一个人说话的清晰录音，用 Fish Audio 临时克隆你的声音念片尾，念完就删除这个声音。密钥只用这一次，不会保存。不填就只出无口播版（带音效）。</p>
+      <div class="row2">
+        <label class="field"><span>Fish Audio 密钥</span><input id="fishKey" type="password" autocomplete="off"></label>
+        <label class="field"><span>名字读法（念错时改成同音字，比如 得否→德否）</span><input id="spoken" maxlength="24"></label>
+      </div>
+      <label class="field"><span>录音文件（MP3、WAV、M4A）</span><input id="sample" type="file" accept="audio/*"></label>
+    </details>
+    <div class="bar"><button class="btn btn-accent" id="go">生成片尾</button><span class="muted small" id="left"></span></div>
+    <p class="err" id="err" hidden></p>
+  </form>
+  <div id="result" hidden style="margin-top:36px"></div>
+</div></section>`;
+  return layout({
+    title: "片尾工作台 · 片尾工坊", desc: "查看生成的表情，填写各平台账号名，批量生成引导关注片尾。", path: `/j/${id}`, nav: "", body,
+    script: `<script>window.JOB=${JSON.stringify({ id, faces: FACES.map((f) => ({ id: f.id, label: f.label })), plats })}</script><script src="/studio.js" defer></script>`,
+  });
+}
+
+// 成片页（公开链接）：紧凑网格、卡片右上角下载、点图放大、全部打包
+export function resultBlock(id, job) {
+  const f = (name) => `/files/${id}/${encodeURIComponent(name)}`;
+  const vcard = (o) => {
+    const m = Math.floor(o.duration / 60), s = Math.round(o.duration % 60);
+    return `<div class="card"><div class="hd"><b>${esc(o.label)}</b><span>${o.voiced ? "有口播" : "无口播"} · ${m}:${String(s).padStart(2, "0")}</span><a class="chip" href="${f("out/" + o.file)}" download="${esc(o.file)}">下载</a></div>` +
+      `<video src="${f("out/" + o.file)}" poster="${f("out/" + o.poster)}" controls playsinline preload="none" style="aspect-ratio:${o.orient === "v" ? "9/16" : "16/9"}"></video></div>`;
+  };
+  const v = job.outputs.filter((o) => o.orient === "v"), h = job.outputs.filter((o) => o.orient === "h");
+  const faces = FACES.map((x) => `<div class="card"><div class="hd"><b>${esc(x.label)}</b><span></span><a class="chip" href="${f("faces/" + x.id + ".png")}" download="表情-${esc(x.label)}.png">下载</a></div><img class="zoom" src="${f("faces/" + x.id + ".png")}" alt="${esc(x.label)}" width="1024" height="1024" loading="lazy"></div>`).join("");
+  return `<div class="bar" style="margin-top:0"><a class="btn btn-accent" href="${f("all.zip")}" download="片尾工坊-${id}.zip">全部打包下载（${job.outputs.length} 个视频、${FACES.length} 张表情）</a></div>
+${v.length ? `<h2 style="margin-top:28px;font-size:20px">竖版</h2><div class="g4">${v.map(vcard).join("")}</div>` : ""}
+${h.length ? `<h2 style="margin-top:28px;font-size:20px">横版</h2><div class="g3">${h.map(vcard).join("")}</div>` : ""}
+<h2 style="margin-top:28px;font-size:20px">表情 <span class="muted small" style="font-weight:400">点图放大</span></h2><div class="g4">${faces}</div>`;
+}
+
+export function sharePage(id, job) {
+  const ready = job.stage === "done" && job.outputs.length;
+  const body = `<section><div class="wrap">
+  <h1 style="font-size:clamp(28px,3.4vw,42px)">片尾<em>成片</em></h1>
+  <p class="muted" style="margin:10px 0 24px">用片尾工坊生成。<a href="/">我也做一个</a> · <a href="/j/${id}" id="editLink" hidden>改一改重新生成</a></p>
+  ${ready ? resultBlock(id, job) : `<p class="status"><span class="spin"></span>还在生成，过一会儿刷新这个页面。</p>`}
+</div></section>`;
+  return layout({
+    title: "片尾成片 · 片尾工坊", desc: "片尾工坊生成的各平台引导关注片尾视频和表情，可单独下载或全部打包下载。", path: `/s/${id}`, nav: "", body,
+    script: `<script>try{if(localStorage.getItem("ec-${id}"))document.getElementById("editLink").hidden=false}catch(e){}</script>`,
+  });
+}
+
+export function notFoundPage() {
+  return layout({ title: "找不到这个页面 · 片尾工坊", desc: "链接已过期或不存在，照片和成片会在生成后自动删除。", path: "/404", nav: "", body: `<section><div class="wrap"><h1 style="font-size:36px">链接已过期</h1><p class="lead">照片和成片在生成 ${config.retainDays} 天后会自动删除。<a href="/">重新做一个</a></p></div></section>` });
+}

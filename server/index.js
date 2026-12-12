@@ -1,0 +1,198 @@
+// 片尾工坊服务入口
+import fs from "node:fs";
+import fsp from "node:fs/promises";
+import path from "node:path";
+import crypto from "node:crypto";
+import { Hono } from "hono";
+import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
+import { getConnInfo } from "@hono/node-server/conninfo";
+import { bodyLimit } from "hono/body-limit";
+import { ROOT, config } from "./config.js";
+import { jobs, quota, useQuota, refundQuota } from "./db.js";
+import { FACE_IDS, PLATFORM } from "./platforms.js";
+import { generateFaces, explain } from "./openai.js";
+import { renderJob, enqueue } from "./render.js";
+import { homePage, studioPage, sharePage, notFoundPage } from "./pages.js";
+
+const JOBS = path.join(config.dataDir, "jobs");
+fs.mkdirSync(JOBS, { recursive: true });
+const app = new Hono();
+const ID = /^[a-f0-9]{16}$/;
+const jobDir = (id) => path.join(JOBS, id);
+
+const NOINDEX = "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai";
+app.use("*", async (c, next) => {
+  await next();
+  c.header("X-Robots-Tag", NOINDEX);
+  c.header("Referrer-Policy", "no-referrer");
+  c.header("X-Content-Type-Options", "nosniff");
+});
+
+function clientIp(c) {
+  if (config.ipHeader) {
+    const h = c.req.header(config.ipHeader);
+    if (h) return h.split(",")[0].trim();
+  }
+  return getConnInfo(c).remote.address || "unknown";
+}
+
+async function turnstileOk(token, ip) {
+  if (!config.turnstileSecret) return true;
+  if (!token) return false;
+  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST", body: new URLSearchParams({ secret: config.turnstileSecret, response: token, remoteip: ip }),
+  }).then((r) => r.json()).catch(() => ({}));
+  return !!r.success;
+}
+
+// 识别图片真实格式，不信文件后缀
+function sniff(buf) {
+  if (buf[0] === 0xff && buf[1] === 0xd8) return "jpg";
+  if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "png";
+  if (buf.subarray(0, 4).toString() === "RIFF" && buf.subarray(8, 12).toString() === "WEBP") return "webp";
+  return null;
+}
+
+const authed = (c, job) => {
+  const t = c.req.header("x-job-token") || "";
+  return job && t.length === job.token.length && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(job.token));
+};
+
+// ---------- 页面 ----------
+app.get("/", (c) => c.html(homePage(quota(clientIp(c)))));
+app.get("/j/:id", (c) => {
+  const id = c.req.param("id");
+  return ID.test(id) && jobs.get(id) ? c.html(studioPage(id)) : c.html(notFoundPage(), 404);
+});
+app.get("/s/:id", (c) => {
+  const id = c.req.param("id");
+  const job = ID.test(id) && jobs.get(id);
+  return job ? c.html(sharePage(id, job)) : c.html(notFoundPage(), 404);
+});
+app.get("/robots.txt", (c) => c.text("User-agent: *\nDisallow: /\n"));
+
+// ---------- 接口 ----------
+app.post("/api/jobs", bodyLimit({ maxSize: (config.maxUploadMb + 1) * 1024 * 1024, onError: (c) => c.json({ error: `照片不能超过 ${config.maxUploadMb}MB` }, 413) }), async (c) => {
+  const ip = clientIp(c);
+  const form = await c.req.parseBody();
+  if (form.consent !== "on") return c.json({ error: "请先确认这是你本人的照片" }, 400);
+  if (!(await turnstileOk(form["cf-turnstile-response"], ip))) return c.json({ error: "人机验证没通过，刷新页面再试" }, 400);
+  const q = quota(ip);
+  if (!q.ok) return c.json({ error: q.allLeft <= 0 ? "今天的免费额度已经用完，明天再来" : "你今天的次数用完了，明天再来" }, 429);
+  const file = form.photo;
+  if (!(file instanceof File) || !file.size) return c.json({ error: "请选择一张照片" }, 400);
+  const buf = Buffer.from(await file.arrayBuffer());
+  const ext = sniff(buf);
+  if (!ext) return c.json({ error: "只支持 JPG、PNG、WebP 照片" }, 400);
+
+  const id = crypto.randomBytes(8).toString("hex");
+  const token = crypto.randomBytes(16).toString("hex");
+  const dir = jobDir(id);
+  await fsp.mkdir(dir, { recursive: true });
+  const photo = path.join(dir, `photo.${ext}`);
+  await fsp.writeFile(photo, buf);
+  jobs.create(id, token, ip);
+  useQuota(ip);
+
+  const got = [];
+  generateFaces(photo, path.join(dir, "faces"), (f) => { got.push(f); jobs.set(id, { faces: got }); })
+    .then(() => jobs.set(id, { stage: "ready" }))
+    .catch((e) => { console.error(id, e); refundQuota(ip); jobs.set(id, { stage: "faces_failed", error: explain(e) }); })
+    .finally(() => fsp.rm(photo, { force: true })); // 原照片用完就删
+  return c.json({ id, token });
+});
+
+app.get("/api/jobs/:id", (c) => {
+  const job = jobs.get(c.req.param("id"));
+  if (!job) return c.json({ error: "不存在或已过期" }, 404);
+  const own = authed(c, job);
+  return c.json({
+    stage: job.stage, error: job.error, faces: job.faces, total: FACE_IDS.length + 1, progress: job.progress,
+    outputs: job.outputs, rendersLeft: config.rendersPerJob - job.renders, settings: own ? job.settings : null, own,
+  });
+});
+
+app.post("/api/jobs/:id/render", bodyLimit({ maxSize: 30 * 1024 * 1024, onError: (c) => c.json({ error: "录音文件不能超过 25MB" }, 413) }), async (c) => {
+  const id = c.req.param("id");
+  const job = jobs.get(id);
+  if (!job) return c.json({ error: "不存在或已过期" }, 404);
+  if (!authed(c, job)) return c.json({ error: "只有生成这组表情的浏览器才能出片" }, 403);
+  if (!["ready", "done", "render_failed"].includes(job.stage)) return c.json({ error: "现在还不能出片" }, 409);
+  if (job.renders >= config.rendersPerJob) return c.json({ error: `每组表情最多出 ${config.rendersPerJob} 次片尾` }, 429);
+
+  const form = await c.req.parseBody();
+  let list;
+  try { list = JSON.parse(form.platforms || "[]"); } catch { list = []; }
+  const clean = (s, n) => String(s ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n);
+  const platforms = list
+    .filter((p) => PLATFORM[p.id] && FACE_IDS.includes(p.face))
+    .map((p) => ({ id: p.id, name: clean(p.name, 24), desc: clean(p.desc, 40), face: p.face }))
+    .filter((p) => p.name);
+  if (!platforms.length) return c.json({ error: "至少选一个平台，并填上账号名" }, 400);
+
+  let voice = null;
+  const key = clean(form.fishKey, 200);
+  if (key) {
+    const s = form.sample;
+    if (!(s instanceof File) || s.size < 20_000) return c.json({ error: "加口播需要上传一段 10 秒以上的录音" }, 400);
+    const sample = path.join(jobDir(id), "sample" + (path.extname(s.name) || ".mp3"));
+    await fsp.writeFile(sample, Buffer.from(await s.arrayBuffer()));
+    voice = { key, sample, mime: s.type };
+  }
+  const settings = { platforms, spoken: clean(form.spoken, 24) };
+  jobs.set(id, { stage: "rendering", error: null, progress: "排队中", renders: job.renders + 1, settings });
+  enqueue(async () => {
+    try {
+      const outputs = await renderJob(jobDir(id), { ...settings, voice }, (m) => jobs.set(id, { progress: m }));
+      jobs.set(id, { stage: "done", outputs, progress: null });
+    } catch (e) {
+      console.error(id, e);
+      jobs.set(id, { stage: "render_failed", progress: null, error: "出片失败：" + String(e.message || e).slice(0, 200) });
+    }
+  });
+  return c.json({ ok: true });
+});
+
+// ---------- 文件 ----------
+const TYPES = { ".mp4": "video/mp4", ".jpg": "image/jpeg", ".png": "image/png", ".zip": "application/zip" };
+app.get("/files/:id/:a/:b?", async (c) => {
+  const { id, a, b } = c.req.param();
+  if (!ID.test(id)) return c.notFound();
+  const rel = b ? `${a}/${b}` : a;
+  if (!/^(all\.zip|faces\/[a-z]+\.png|out\/[^/]+\.(mp4|jpg))$/.test(rel)) return c.notFound();
+  const file = path.join(jobDir(id), rel);
+  if (!file.startsWith(jobDir(id) + path.sep)) return c.notFound();
+  const st = await fsp.stat(file).catch(() => null);
+  if (!st) return c.notFound();
+  const type = TYPES[path.extname(file)] || "application/octet-stream";
+  const range = c.req.header("range");
+  const headers = { "Content-Type": type, "Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600" };
+  if (range && type === "video/mp4") {
+    const [s, e] = range.replace("bytes=", "").split("-").map((x) => (x ? Number(x) : undefined));
+    const start = s ?? 0, end = Math.min(e ?? st.size - 1, st.size - 1);
+    return new Response(fs.createReadStream(file, { start, end }), { status: 206, headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${st.size}`, "Content-Length": String(end - start + 1) } });
+  }
+  return new Response(fs.createReadStream(file), { headers: { ...headers, "Content-Length": String(st.size) } });
+});
+
+app.use("/*", serveStatic({ root: path.relative(process.cwd(), path.join(ROOT, "public")) || "." }));
+app.notFound((c) => c.html(notFoundPage(), 404));
+
+// 过期清理：每小时一次
+async function cleanup() {
+  for (const id of jobs.old(Date.now() - config.retainDays * 86400_000)) {
+    await fsp.rm(jobDir(id), { recursive: true, force: true });
+    jobs.remove(id);
+  }
+}
+setInterval(cleanup, 3600_000).unref();
+cleanup();
+
+// 重启时把卡在半路的任务标成失败
+for (const s of ["faces", "rendering"]) {
+  const { db } = await import("./db.js");
+  db.prepare("UPDATE jobs SET stage=?, error=? WHERE stage=?").run(s === "faces" ? "faces_failed" : "render_failed", "服务重启打断了这次生成，请重试", s);
+}
+
+serve({ fetch: app.fetch, port: config.port, hostname: config.host }, (i) => console.log(`片尾工坊已启动：http://${config.host}:${i.port}`));

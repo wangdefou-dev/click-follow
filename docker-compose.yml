@@ -1,0 +1,16 @@
+services:
+  endcard:
+    image: endcard-studio:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - DATA_DIR=/data
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:4390:4390"   # 只绑本机，由宿主机 Nginx 反代
+    deploy:
+      resources:
+        limits:
+          cpus: "3"
+          memory: 4g
