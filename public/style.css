@@ -26,7 +26,14 @@ h3{font-size:18px;margin:0}
 .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
 section{padding:clamp(48px,6vw,88px) 0}
 section.alt{background:var(--paper-2)}
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start;padding-top:clamp(40px,5vw,72px)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start;padding-top:clamp(56px,8vw,112px)}
+/* 首屏标题间距以 year.defou.ai 为准：两行各自成块、行高 1.5，导语隔 36px，下一块隔 40px */
+.hero h1{font-size:clamp(40px,4.7vw,62px);line-height:1.5;letter-spacing:-.01em}
+.hero h1 span{display:block}
+.hero .lead{margin-top:36px;font-size:clamp(17px,1.55vw,21px);line-height:1.9;color:var(--muted);max-width:600px}
+.hero .lead span{display:block;text-wrap:pretty}
+.hero .lead span:last-child{color:var(--ink);font-weight:600}
+.hero .steps{margin-top:40px}
 .panel{background:var(--card);border-radius:24px;padding:28px;box-shadow:0 18px 40px -24px #17140f40}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;border:0;font:700 16px/1 inherit;font-family:inherit;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s}
 .btn:hover{transform:translateY(-1px)}
@@ -97,6 +104,7 @@ details.more summary{cursor:pointer;font-weight:800}
 #lb img{max-width:94vw;max-height:94vh;border-radius:8px;background:#171415}
 @media(max-width:1100px){.faces{grid-template-columns:repeat(4,minmax(0,1fr))}.plats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.hero{grid-template-columns:1fr}}
+@media(max-width:680px){.wrap.hero{padding-top:44px}.hero h1{font-size:clamp(28px,8.2vw,40px)}.hero .lead{margin-top:24px;font-size:clamp(13px,3.9vw,17px)}.hero .steps{margin-top:28px}}
 @media(max-width:680px){.wrap{padding:0 20px}.steps,.plats,.row2{grid-template-columns:1fr}.g4,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}header nav{gap:14px}.demo{grid-template-columns:1fr}.demo video:first-child{max-width:260px;margin:0 auto}}
 
 .demo-h{font-size:20px;margin:36px 0 14px}

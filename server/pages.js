@@ -59,8 +59,8 @@ export function homePage(q) {
   const body = `
 <div class="wrap hero">
   <div>
-    <h1>一张照片，<br><em>六个平台</em>的片尾</h1>
-    <p class="lead">上传一张本人照片，先生成一组表情；再填上各平台的账号名，一次出齐抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾。免费、开源。</p>
+    <h1><span>一张照片，</span><span><em>六个平台</em>的片尾</span></h1>
+    <p class="lead"><span>上传一张本人照片，先出 8 个表情，再批量出片尾</span><span>免费、开源</span></p>
     <div class="steps">
       <div class="step"><span class="no">01</span><h3>传照片</h3><p>正脸、光线好的半身照效果最好。</p></div>
       <div class="step"><span class="no">02</span><h3>得到 8 个表情</h3><p>指向你、点赞、惊讶、比心……都能单独下载。</p></div>
