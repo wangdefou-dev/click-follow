@@ -1,4 +1,4 @@
-# 片尾工坊：默认在 bos 上原生构建（scripts/deploy.sh），也可 --local 在 Mac 构建后上传
+# 点开就关注：默认在 bos 上原生构建（scripts/deploy.sh），也可 --local 在 Mac 构建后上传
 FROM node:24-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ffmpeg ca-certificates fonts-noto-cjk \

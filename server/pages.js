@@ -39,11 +39,11 @@ function layout({ title, desc, path, body, nav = "home", script = "" }) {
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/">${LOGO}片尾工坊</a>
+  <a class="brand" href="/">${LOGO}点开就关注</a>
   <nav><a href="/" class="${nav === "home" ? "on" : ""}">首页</a><a href="${REPO}" rel="noopener">开源代码</a><a href="${SITE}" rel="noopener">得否</a><a href="${X}" rel="noopener" class="x" aria-label="得否的 X">${X_ICON}<span>关注</span></a></nav>
 </div></header>
 <main>${body}</main>
-<footer><div class="wrap"><span>片尾工坊 · <a href="${SITE}" rel="noopener">得否</a>出品</span><a href="${X}" rel="noopener">X @wangdefou</a><a href="${REPO}" rel="noopener">GitHub 开源（MIT）</a><span>照片用完即删，表情保留 ${config.faceDays} 天，片尾视频保留 ${config.retainDays} 天</span></div></footer>
+<footer><div class="wrap"><span>点开就关注 · <a href="${SITE}" rel="noopener">得否</a>出品</span><a href="${X}" rel="noopener">X @wangdefou</a><a href="${REPO}" rel="noopener">GitHub 开源（MIT）</a><span>照片用完即删，表情保留 ${config.faceDays} 天，片尾视频保留 ${config.retainDays} 天</span></div></footer>
 <div id="lb" hidden><img alt="大图"></div>
 <script src="/common.js" defer></script>
 ${script}
@@ -104,7 +104,7 @@ ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div
   </div>
 </div></section>` : ""}`;
   return layout({
-    title: "片尾工坊：一张照片做 YouTube 风格封面图和各平台片尾",
+    title: "点开就关注：一张照片做 YouTube 风格封面图和各平台片尾",
     desc: "上传一张本人照片，生成 8 种 YouTube 风格表情人像，每期输入标题就出三种尺寸的视频封面，再一次做好六个平台的引导关注片尾。免费开源。",
     path: "/", body,
     script: (config.turnstileSite ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : "") + '<script src="/home.js" defer></script>',
@@ -125,7 +125,7 @@ export function studioPage(id) {
     <button type="button" role="tab" data-step="cover" aria-selected="false"><span>2</span>做封面</button>
     <button type="button" role="tab" data-step="end" aria-selected="false"><span>3</span>做片尾</button>
   </div>
-  <a class="btn btn-accent" id="allZip" href="/files/${id}/all.zip" download="片尾工坊-${id}.zip">全部打包下载</a>
+  <a class="btn btn-accent" id="allZip" href="/files/${id}/all.zip" download="点开就关注-${id}.zip">全部打包下载</a>
   </div>
   <div id="paneFaces" role="tabpanel">
     <p class="muted" id="facesTip" hidden style="margin:0 0 16px">从你的照片做出的 8 个表情，封面和片尾都从这里挑。点图看大图，也可以单独下载。</p>
@@ -183,7 +183,7 @@ export function studioPage(id) {
   </div>
 </div></section>`;
   return layout({
-    title: "封面和片尾工作台 · 片尾工坊", desc: "查看生成的表情，输入标题一键出三种尺寸的视频封面，再填各平台账号名批量生成引导关注片尾。", path: `/j/${id}`, nav: "", body,
+    title: "封面和片尾工作台 · 点开就关注", desc: "查看生成的表情，输入标题一键出三种尺寸的视频封面，再填各平台账号名批量生成引导关注片尾。", path: `/j/${id}`, nav: "", body,
     script: `<script>window.JOB=${JSON.stringify({ id, faces: FACES.map((f) => ({ id: f.id, label: f.label })), plats, ratios: RATIOS.map(({ id, label, name, use, W, H }) => ({ id, label, name, use, W, H })), tpls: TEMPLATES, videoDays: config.retainDays })}</script><script src="/studio.js" defer></script>`,
   });
 }
@@ -191,7 +191,7 @@ export function studioPage(id) {
 // 全部打包的文件名：带上账号名（出过片尾才有），没有就用工坊名加编号
 export function zipName(id, job) {
   const n = String(job?.settings?.platforms?.find((p) => p.name)?.name || "").replace(/[\\/:*?"<>|\s]+/g, "").slice(0, 24);
-  return n ? `${n}-表情封面片尾.zip` : `片尾工坊-${id}.zip`;
+  return n ? `${n}-表情封面片尾.zip` : `点开就关注-${id}.zip`;
 }
 
 // 成片页（公开链接）：紧凑网格、卡片右上角下载、点图放大、全部打包
@@ -214,15 +214,15 @@ export function sharePage(id, job) {
   const ready = job.stage === "done" && job.outputs.length;
   const body = `<section><div class="wrap">
   <h1 style="font-size:clamp(28px,3.4vw,42px)">封面和<em>片尾</em></h1>
-  <p class="muted" style="margin:10px 0 24px">用片尾工坊生成。<a href="/">我也做一个</a> · <a href="/j/${id}" id="editLink" hidden>改一改重新生成</a></p>
+  <p class="muted" style="margin:10px 0 24px">用点开就关注生成。<a href="/">我也做一个</a> · <a href="/j/${id}" id="editLink" hidden>改一改重新生成</a></p>
   ${ready ? resultBlock(id, job) : `<p class="status"><span class="spin"></span>还在生成，过一会儿刷新这个页面。</p>`}
 </div></section>`;
   return layout({
-    title: "封面和片尾成片 · 片尾工坊", desc: "片尾工坊生成的 YouTube 风格封面表情和各平台引导关注片尾视频，可单独下载或全部打包下载。", path: `/s/${id}`, nav: "", body,
+    title: "封面和片尾成片 · 点开就关注", desc: "点开就关注生成的 YouTube 风格封面表情和各平台引导关注片尾视频，可单独下载或全部打包下载。", path: `/s/${id}`, nav: "", body,
     script: `<script>try{if(localStorage.getItem("ec-${id}"))document.getElementById("editLink").hidden=false}catch(e){}</script>`,
   });
 }
 
 export function notFoundPage() {
-  return layout({ title: "找不到这个页面 · 片尾工坊", desc: "链接已过期或不存在，照片和成片会在生成后自动删除。", path: "/404", nav: "", body: `<section><div class="wrap"><h1 style="font-size:36px">链接已过期</h1><p class="lead">表情保留 ${config.faceDays} 天，片尾视频保留 ${config.retainDays} 天，到期自动删除。<a href="/">重新做一个</a></p></div></section>` });
+  return layout({ title: "找不到这个页面 · 点开就关注", desc: "链接已过期或不存在，照片和成片会在生成后自动删除。", path: "/404", nav: "", body: `<section><div class="wrap"><h1 style="font-size:36px">链接已过期</h1><p class="lead">表情保留 ${config.faceDays} 天，片尾视频保留 ${config.retainDays} 天，到期自动删除。<a href="/">重新做一个</a></p></div></section>` });
 }

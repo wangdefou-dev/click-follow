@@ -1,4 +1,4 @@
-/* 片尾工坊：得否设计规范（暖白纸面、墨黑、苹果红），只做浅色 */
+/* 点开就关注：得否设计规范（暖白纸面、墨黑、苹果红），只做浅色 */
 :root{--paper:#f6f3ee;--paper-2:#eee9e1;--card:#fffdf9;--ink:#17140f;--ink-2:#3b352d;--muted:#6f675c;--line:#e1d9cd;--line-strong:#cfc5b6;--accent:#b4321f;--accent-deep:#8f2717;--accent-soft:#f4e3dc;--night:#17140f;--night-ink:#f3eee6;--night-muted:#a69d90;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}

@@ -1,4 +1,6 @@
-# 片尾工坊
+# 点开就关注
+
+封面让人点开，片尾让人关注。
 
 一张本人照片，做三件事：
 
@@ -8,7 +10,7 @@
 
 Upload one photo, get 8 YouTube-style thumbnail portraits, make titled video covers (six dark and light layouts, three aspect ratios, with automatic background removal), download everything as one zip, and batch-render "follow me" end cards for Douyin, WeChat Channels, Xiaohongshu, Bilibili, YouTube and X.
 
-![片尾工坊](public/og.png)
+![点开就关注](public/og.png)
 
 ## 能做什么
 

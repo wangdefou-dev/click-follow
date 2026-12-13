@@ -1,4 +1,4 @@
-// 片尾工坊服务入口
+// 点开就关注服务入口
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
@@ -281,4 +281,4 @@ process.on("uncaughtException", (e) => {
   process.exit(1);
 });
 
-serve({ fetch: app.fetch, port: config.port, hostname: config.host }, (i) => console.log(`片尾工坊已启动：http://${config.host}:${i.port}`));
+serve({ fetch: app.fetch, port: config.port, hostname: config.host }, (i) => console.log(`点开就关注已启动：http://${config.host}:${i.port}`));
