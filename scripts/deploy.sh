@@ -8,6 +8,10 @@
 # 演示视频 public/demo/ 不进仓库，单独从本机同步。
 set -euo pipefail
 cd "$(dirname "$0")/.."
+LOCK="$(git rev-parse --git-dir)/deploy.lock"
+mkdir "$LOCK" 2>/dev/null || { echo "!! 已经有一个部署在跑（锁 $LOCK）；确认没有在跑后删掉这个目录再试"; exit 1; }
+SRC=
+trap 'rmdir "$LOCK"; [ -n "$SRC" ] && rm -rf "$SRC" || true' EXIT
 
 HOST=bos
 APP=/opt/endcard-studio
@@ -19,7 +23,7 @@ if [ "$MODE" = remote ]; then
   echo "==> 同步源码到 ${HOST}"
   # stash create 会把没提交的改动做成一个临时提交，没有改动时为空，就用 HEAD。
   REV=$(git stash create || true); REV=${REV:-HEAD}
-  SRC=$(mktemp -d); trap 'rm -rf "$SRC"' EXIT
+  SRC=$(mktemp -d)
   git archive --format=tar "$REV" | tar -x -C "$SRC"
   [ -d public/demo ] && mkdir -p "$SRC/public" && cp -R public/demo "$SRC/public/"
   # rsync 只传改过的文件；演示视频不变时几秒就传完。
@@ -41,28 +45,55 @@ else
 fi
 
 echo "==> 备份数据并切换"
-ssh "$HOST" "set -e
-  cd $APP
-  B=$APP/backups/\$(date +%Y%m%d-%H%M%S)-$TAG; mkdir -p \$B
-  cp .env \$B/
-  sqlite3 data/endcard.db \".backup \$B/endcard.db\" 2>/dev/null || cp -a data/endcard.db* \$B/
-  # 备份只留最近 5 份。
-  ls -1dt backups/*/ | tail -n +6 | xargs -r rm -rf
-  docker tag endcard-studio:latest endcard-studio:prev
-  docker tag endcard-studio:$TAG endcard-studio:latest
-  docker compose up -d
-  ok=
-  for i in \$(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:4390/ && ok=1 && break; sleep 2; done
-  if [ -z \"\$ok\" ]; then
-    echo '!! 新版本没起来，退回上一版'
-    docker tag endcard-studio:prev endcard-studio:latest
-    docker compose up -d
-    exit 1
-  fi
-  docker compose ps --format '{{.Name}}\t{{.Image}}\t{{.Status}}'
-  curl -fsS -o /dev/null -w 'web %{http_code}\n' http://127.0.0.1:4390/
-  # 旧的 bos-* 镜像只留最近 3 个（latest / prev 指向的不会被删）。
-  docker images --format '{{.Tag}} {{.CreatedAt}}' endcard-studio | grep '^bos-' | sort -k2,3 -r | awk 'NR>3{print \"endcard-studio:\"\$1}' \
-    | xargs -r docker rmi >/dev/null 2>&1 || true
-  docker image prune -f >/dev/null 2>&1 || true"
+# 用引号包住的 heredoc，远端脚本原样执行，不用层层转义。
+ssh "$HOST" "APP=$APP TAG=$TAG bash -s" <<'REMOTE'
+set -euo pipefail
+cd "$APP"
+# 同一时间只允许一个部署切换容器：两次部署撞在一起会出现「removal already in progress」，旧容器删一半、新容器起不来。
+exec 9>"$APP/.deploy.lock"
+flock -w 600 9 || { echo '!! 另一个部署还在进行，等了 10 分钟仍没结束，放弃'; exit 1; }
+
+B=$APP/backups/$(date +%Y%m%d-%H%M%S)-$TAG; mkdir -p "$B"
+cp .env "$B/"
+sqlite3 data/endcard.db ".backup $B/endcard.db" 2>/dev/null || cp -a data/endcard.db* "$B/"
+# 备份只留最近 5 份。
+ls -1dt backups/*/ | tail -n +6 | xargs -r rm -rf
+
+# 重复部署同一版本时不要动 prev，否则回滚会退到同一个镜像。
+id() { docker image inspect -f '{{.Id}}' "$1" 2>/dev/null || true; }
+if [ "$(id endcard-studio:latest)" != "$(id endcard-studio:$TAG)" ]; then
+  [ -n "$(id endcard-studio:latest)" ] && docker tag endcard-studio:latest endcard-studio:prev
+  docker tag "endcard-studio:$TAG" endcard-studio:latest
+fi
+
+# 切换容器：失败时先把残留的容器清掉再试，最多 3 次。
+up() {
+  for i in 1 2 3; do
+    docker compose up -d --force-recreate --remove-orphans && return 0
+    echo "!! 第 $i 次启动容器失败，清理后重试"
+    sleep 3
+    docker compose rm -fsv >/dev/null 2>&1 || true
+    docker ps -aq --filter label=com.docker.compose.project=endcard-studio | xargs -r docker rm -f >/dev/null 2>&1 || true
+    sleep 2
+  done
+  return 1
+}
+healthy() {
+  for i in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:4390/ && return 0; sleep 2; done
+  return 1
+}
+
+if ! { up && healthy; }; then
+  echo '!! 新版本没起来，退回上一版'
+  docker tag endcard-studio:prev endcard-studio:latest
+  up && healthy && echo '已退回上一版' || echo '!! 退回也失败了，需要手动处理'
+  exit 1
+fi
+docker compose ps --format '{{.Name}}\t{{.Image}}\t{{.Status}}'
+curl -fsS -o /dev/null -w 'web %{http_code}\n' http://127.0.0.1:4390/
+# 旧的 bos-* 镜像只留最近 3 个（latest / prev 指向的不会被删）。
+docker images --format '{{.Tag}} {{.CreatedAt}}' endcard-studio | grep '^bos-' | sort -k2,3 -r | awk 'NR>3{print "endcard-studio:"$1}' \
+  | xargs -r docker rmi >/dev/null 2>&1 || true
+docker image prune -f >/dev/null 2>&1 || true
+REMOTE
 echo "==> 完成：https://endcard.defou.ai/"
