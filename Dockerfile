@@ -11,10 +11,10 @@ RUN npx -y playwright@1.66.0 install --with-deps chromium-headless-shell \
 WORKDIR /app
 ENV NODE_ENV=production HOME=/home/node HYPERFRAMES_BROWSER_PATH=/usr/local/bin/headless-shell HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && mkdir -p /data && chown -R node:node /app /data
+RUN npm ci --omit=dev && rm -rf node_modules/onnxruntime-node/bin/napi-v*/darwin node_modules/onnxruntime-node/bin/napi-v*/win32 && mkdir -p /data && chown -R node:node /app /data
 USER node
 COPY --chown=node:node . .
-RUN node scripts/fetch-font.mjs && sh scripts/make-sfx.sh >/dev/null
+RUN node scripts/fetch-font.mjs && node scripts/fetch-model.mjs && sh scripts/make-sfx.sh >/dev/null
 ENV HOST=0.0.0.0 PORT=4390 DATA_DIR=/data
 EXPOSE 4390
 CMD ["node", "server/index.js"]

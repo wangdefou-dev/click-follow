@@ -92,7 +92,8 @@
     if (!c?.files?.length) return;
     const f = (name) => `/files/${id}/covers/${name}?v=${c.v}`;
     const base = c.title.replace(/\s+/g, " ").replace(/[\\/:*?"<>|]/g, "").slice(0, 20);
-    $("#cvOut").innerHTML = tpls.map((t) => `<h3 class="cv-h">${esc(t.label)}<small>${esc(t.tip)}</small></h3><div class="cv-row">` +
+    const has = new Set(c.files.map((x) => x.tpl));
+    $("#cvOut").innerHTML = tpls.filter((t) => has.has(t.id)).map((t) => `<h3 class="cv-h">${esc(t.label)}<small>${esc(t.tip)}</small></h3><div class="cv-row">` +
       ratios.map((r) => {
         const file = `${t.id}-${r.id}.jpg`;
         return `<div class="card"><div class="hd"><b>${esc(r.label)}</b><span>${esc(r.use)}</span><a class="chip" href="${f(file)}" download="${esc(base)}-${esc(t.label)}-${esc(r.name)}.jpg">下载</a></div>` +

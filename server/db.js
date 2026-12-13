@@ -34,6 +34,7 @@ export function quota(ip) {
     ? db.prepare("SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE ip=?").get(ip).n
     : (db.prepare("SELECT n FROM usage WHERE day=? AND ip=?").get(d, ip)?.n ?? 0);
   const all = db.prepare("SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE day=?").get(d).n;
+  if (config.freeIps.includes(ip)) return { mine, all, ok: true, free: true, ipLeft: Infinity, allLeft: Infinity };
   return { total, mine, all, ok: mine < limit && all < config.globalDaily, ipLeft: Math.max(0, limit - mine), allLeft: Math.max(0, config.globalDaily - all) };
 }
 // 额度提示文字。withLink 为真时联系方式输出成链接（页面用），否则输出纯文本（接口报错用）
@@ -41,6 +42,7 @@ export function quotaText(q, withLink = false) {
   const contact = config.contactName
     ? `想多试几次，可以联系${withLink && config.contactUrl ? `<a href="${config.contactUrl}" target="_blank" rel="noopener">${config.contactName}</a>` : config.contactName + (config.contactUrl ? `：${config.contactUrl}` : "")}`
     : "";
+  if (q.free) return "这个 IP 不限次数";
   if (q.ok) return q.total ? `可以免费生成 ${Math.min(q.ipLeft, q.allLeft)} 次` : `今天还能免费生成 ${Math.min(q.ipLeft, q.allLeft)} 次`;
   if (q.ipLeft <= 0) return q.total ? `免费次数已经用完了${contact ? "，" + contact : ""}` : `你今天的次数用完了，明天再来${contact ? "。" + contact : ""}`;
   return `今天的免费额度已经用完，明天再来${contact ? "。" + contact : ""}`;

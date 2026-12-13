@@ -4,3 +4,4 @@ data/
 assets/fonts/*.ttf
 public/demo/
 .DS_Store
+models/

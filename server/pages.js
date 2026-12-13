@@ -85,7 +85,7 @@ ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div
   <h2>做出来是这样的</h2>
   ${hasDemoFaces() ? `<h3 class="demo-h">表情：一张照片 8 种表情</h3>
   <div class="demo-faces">${FACES.map((f) => `<figure><img class="zoom" src="/demo/faces/${f.id}.webp" alt="${f.label}" width="768" height="768" loading="lazy"><figcaption>${f.label}</figcaption></figure>`).join("")}</div>
-  ${hasDemoCovers() ? `<h3 class="demo-h">封面：输入标题，三种版式</h3>
+  ${hasDemoCovers() ? `<h3 class="demo-h">封面：输入标题，深浅六种版式</h3>
   <div class="demo-covers">${TEMPLATES.map((t) => `<figure><img class="zoom" src="/demo/covers/${t.id}-h.jpg" alt="${t.label}封面示例" width="1280" height="720" loading="lazy"><figcaption>${t.label}</figcaption></figure>`).join("")}</div>` : ""}
   <h3 class="demo-h">批量片尾：六个平台一次做好</h3>` : ""}
   <p class="muted" style="margin:0 0 16px">竖版给抖音、视频号、小红书，横版给 B站、YouTube、X。每个平台的引导动作都不一样。</p>
@@ -111,7 +111,7 @@ export function studioPage(id) {
   <div class="faces" id="faces" style="margin-top:18px"></div>
   <form id="coverForm" hidden style="margin-top:40px">
     <h2>做封面</h2>
-    <p class="muted" style="margin:0 0 16px">填这期视频的标题，一次出三种版式、三种尺寸。不占生成次数，以后每期视频都可以回来做。</p>
+    <p class="muted" style="margin:0 0 16px">填这期视频的标题，一次出深色、亮色六种版式，每种三个尺寸。不占生成次数，以后每期视频都可以回来做。</p>
     <div class="panel cover-panel">
       <div class="row2">
         <label class="field"><span>标题（${TITLE_MAX} 字以内，越短越好；想自己断行就按回车）</span><textarea id="cvTitle" rows="2" maxlength="${TITLE_MAX + 4}" placeholder="比如：Claude Code 真的值得买吗？"></textarea></label>

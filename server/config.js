@@ -18,6 +18,8 @@ export const config = {
   perIpTotal: num("PER_IP_TOTAL", 0), // 每个 IP 总共能免费生成几次（不按天重置）；填了就代替 PER_IP_DAILY，0 表示不用
   contactName: env("CONTACT_NAME", ""), // 次数用完后提示「联系 XX」，留空就不提示
   contactUrl: env("CONTACT_URL", ""),
+  // 不受次数限制的 IP（自己测试用），逗号分隔
+  freeIps: env("QUOTA_FREE_IPS", "").split(",").map((s) => s.trim()).filter(Boolean),
   globalDaily: num("GLOBAL_DAILY", 30), // 全站每天最多生成几次表情（控制生图费用）
   rendersPerJob: num("RENDERS_PER_JOB", 5), // 每组表情最多重新出几次片尾
   retainDays: num("RETAIN_DAYS", 7), // 片尾视频保留几天

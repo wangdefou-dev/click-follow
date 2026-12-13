@@ -10,6 +10,7 @@ import { getConnInfo } from "@hono/node-server/conninfo";
 import { bodyLimit } from "hono/body-limit";
 import { ROOT, config } from "./config.js";
 import { jobs, quota, quotaText, useQuota, refundQuota } from "./db.js";
+import { cutoutCached } from "./matte.js";
 import { FACE_IDS, PLATFORM } from "./platforms.js";
 import { generateFaces, explain } from "./openai.js";
 import { renderJob, enqueue } from "./render.js";
@@ -175,7 +176,10 @@ app.post("/api/jobs/:id/cover", bodyLimit({ maxSize: 16 * 1024 }), async (c) => 
   if (coverBusy.has(id)) return c.json({ error: "上一组封面还在做，稍等几秒" }, 429);
   coverBusy.add(id);
   try {
-    const list = await renderCovers(path.join(jobDir(id), `faces/${face}.png`), path.join(jobDir(id), "covers"), { title, mark, tag });
+    const facePng = path.join(jobDir(id), `faces/${face}.png`);
+    // 亮色模板要抠图；抠图出错就只出深色模板，不让整组失败
+    const cut = await cutoutCached(facePng, path.join(jobDir(id), `cut/${face}.png`)).catch((e) => { console.error(id, "cutout", e); return null; });
+    const list = await renderCovers({ face: facePng, cut }, path.join(jobDir(id), "covers"), { title, mark, tag });
     const cover = { title, mark, tag, face, files: list, v: Date.now() };
     jobs.set(id, { cover });
     return c.json(cover);
