@@ -22,8 +22,8 @@ Upload one photo, get 8 YouTube-style thumbnail portraits, and batch-render "fol
 需要 Docker，和一个 OpenAI API 密钥（生成表情用）。
 
 ```bash
-git clone https://github.com/wangdefou-dev/endcard-studio.git
-cd endcard-studio
+git clone https://github.com/wangdefou-dev/outro-studio.git
+cd outro-studio
 cp .env.example .env          # 填上 OPENAI_API_KEY
 docker build -t endcard-studio:latest .
 docker compose up -d          # 打开 http://127.0.0.1:4390

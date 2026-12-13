@@ -5,7 +5,7 @@ import { ROOT, config } from "./config.js";
 import { FACES, PLATFORMS } from "./platforms.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const REPO = "https://github.com/wangdefou-dev/endcard-studio";
+const REPO = "https://github.com/wangdefou-dev/outro-studio";
 const SITE = "https://wangdefou.com";
 const X = "https://x.com/wangdefou";
 const X_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`;
