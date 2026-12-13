@@ -6,7 +6,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 -apple-syst
 a{color:inherit}
 img,video{max-width:100%}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-header.top{background:var(--paper)}
+header.top{position:sticky;top:0;z-index:50;background:var(--paper)}
 header.top .wrap{display:flex;align-items:center;gap:24px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:18px}
 .brand svg{width:28px;height:28px}
