@@ -80,7 +80,7 @@ export function homePage(q) {
 </div>
 ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div class="wrap">
   <h2>做出来是这样的</h2>
-  ${hasDemoFaces() ? `<h3 class="demo-h">YouTube 风格封面图：一张照片 8 种表情</h3>
+  ${hasDemoFaces() ? `<h3 class="demo-h">封面图：一张照片 8 种表情</h3>
   <div class="demo-faces">${FACES.map((f) => `<figure><img class="zoom" src="/demo/faces/${f.id}.webp" alt="${f.label}" width="768" height="768" loading="lazy"><figcaption>${f.label}</figcaption></figure>`).join("")}</div>
   <h3 class="demo-h">批量片尾：六个平台一次做好</h3>` : ""}
   <p class="muted" style="margin:0 0 16px">竖版给抖音、视频号、小红书，横版给 B站、YouTube、X。每个平台的引导动作都不一样。</p>

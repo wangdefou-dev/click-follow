@@ -111,3 +111,4 @@ details.more summary{cursor:pointer;font-weight:800}
 .demo-faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .demo-faces figure{margin:0}.demo-faces img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:12px;background:#171415;cursor:zoom-in}
 .demo-faces figcaption{font-size:14px;color:var(--muted);text-align:center;margin-top:6px}
+@media(max-width:680px){.hero .steps{gap:10px}.hero .step{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;padding:14px 18px;border-radius:14px}.hero .step h3{margin:0;font-size:16px}.hero .step p{grid-column:2;margin:2px 0 0;font-size:14px}}
