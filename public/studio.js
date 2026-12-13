@@ -96,7 +96,7 @@
     $("#cvOut").innerHTML = tpls.filter((t) => has.has(t.id)).map((t) => `<h3 class="cv-h">${esc(t.label)}<small>${esc(t.tip)}</small></h3><div class="cv-row">` +
       ratios.map((r) => {
         const file = `${t.id}-${r.id}.jpg`;
-        return `<div class="card"><div class="hd"><b>${esc(r.label)}</b><span></span><a class="chip" href="${f(file)}" download="${esc(base)}-${esc(t.label)}-${esc(r.name)}.jpg">下载</a></div>` +
+        return `<div class="card" style="flex-grow:${(r.W / r.H).toFixed(4)}"><div class="hd"><b>${esc(r.label)}</b><span></span><a class="chip" href="${f(file)}" download="${esc(base)}-${esc(t.label)}-${esc(r.name)}.jpg">下载</a></div>` +
           `<img class="zoom" src="${f(file)}" alt="${esc(t.label)} ${esc(r.label)}" width="${r.W}" height="${r.H}" loading="lazy"><p class="use">${esc(r.use)}</p></div>`;
       }).join("") + "</div>").join("") +
       `<div class="bar cv-next"><button type="button" class="btn btn-line" data-goto="end">下一步：做片尾</button></div>`;
