@@ -91,7 +91,7 @@
     if (!r.ok) return status("这组表情已过期，<a href='/'>重新上传</a>");
     const j = await r.json();
     drawFaces(j.faces);
-    if (j.stage === "faces") { status(`正在生成表情 ${j.faces.length}/${j.total}，大约需要一两分钟，可以先别关页面`, true); return setTimeout(poll, 3000); }
+    if (j.stage === "faces") { status(`正在生成封面表情 ${j.faces.length}/${j.total}，大约需要一两分钟，可以先别关页面`, true); return setTimeout(poll, 3000); }
     if (j.stage === "faces_failed") return status(esc(j.error) + " <a href='/'>重新上传</a>");
     if (!j.own) return status("这组表情是在别的浏览器生成的，只能在原来的浏览器里出片。");
     buildForm(j.settings);
@@ -107,7 +107,7 @@
       $("#result").innerHTML = box.innerHTML; $("#result").hidden = false;
       return;
     }
-    status("表情做好了，往下填一下各平台的账号名。");
+    status("封面表情做好了，可以先下载；往下填各平台的账号名，接着做片尾。");
   }
   poll();
 })();

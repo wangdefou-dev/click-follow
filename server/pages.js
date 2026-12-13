@@ -59,12 +59,12 @@ export function homePage(q) {
   const body = `
 <div class="wrap hero">
   <div>
-    <h1><span>一张照片，</span><span><em>六个平台</em>的片尾</span></h1>
-    <p class="lead"><span>上传一张本人照片，先出 8 个表情，再批量出片尾</span><span>免费、开源</span></p>
+    <h1><span>一张照片，</span><span><em>封面</em>和<em>片尾</em>都有了</span></h1>
+    <p class="lead"><span>8 张 YouTube 风格的封面表情人像</span><span>六个平台的引导关注片尾，一次做好</span><span>免费、开源</span></p>
     <div class="steps">
       <div class="step"><span class="no">01</span><h3>传照片</h3><p>正脸、光线好的半身照效果最好。</p></div>
-      <div class="step"><span class="no">02</span><h3>得到 8 个表情</h3><p>指向你、点赞、惊讶、比心……都能单独下载。</p></div>
-      <div class="step"><span class="no">03</span><h3>批量出片尾</h3><p>每个平台填账号名，竖版横版一次做好。</p></div>
+      <div class="step"><span class="no">02</span><h3>YouTube 风格封面图</h3><p>惊讶、指向你、思考等 8 种大表情，单独下载就能做封面。</p></div>
+      <div class="step"><span class="no">03</span><h3>批量做片尾</h3><p>每个平台填账号名，竖版横版一次做好。</p></div>
     </div>
   </div>
   <form class="panel" id="up" autocomplete="off">
@@ -72,17 +72,17 @@ export function homePage(q) {
     <p class="muted small" style="margin:0 0 14px">JPG、PNG 或 WebP，不超过 ${config.maxUploadMb}MB。只能用你本人的照片。</p>
     <label class="drop" id="drop"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
       <span id="dropText"><b>点这里选照片</b><br><span class="muted small">也可以直接拖进来</span></span></label>
-    <label class="check"><input type="checkbox" name="consent" required>这是我本人的照片，我同意用它生成表情和片尾视频。</label>
+    <label class="check"><input type="checkbox" name="consent" required>这是我本人的照片，我同意用它生成封面表情和片尾视频。</label>
     ${ts}
-    <div class="bar"><button class="btn btn-accent" ${q.ok ? "" : "disabled"}>生成表情</button><span class="muted small">${left}</span></div>
+    <div class="bar"><button class="btn btn-accent" ${q.ok ? "" : "disabled"}>开始生成</button><span class="muted small">${left}</span></div>
     <p class="err" id="err" hidden></p>
   </form>
 </div>
 ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div class="wrap">
   <h2>做出来是这样的</h2>
-  ${hasDemoFaces() ? `<h3 class="demo-h">一张照片生成 8 个表情</h3>
+  ${hasDemoFaces() ? `<h3 class="demo-h">YouTube 风格封面图：一张照片 8 种表情</h3>
   <div class="demo-faces">${FACES.map((f) => `<figure><img class="zoom" src="/demo/faces/${f.id}.webp" alt="${f.label}" width="768" height="768" loading="lazy"><figcaption>${f.label}</figcaption></figure>`).join("")}</div>
-  <h3 class="demo-h">再做成各平台的片尾</h3>` : ""}
+  <h3 class="demo-h">批量片尾：六个平台一次做好</h3>` : ""}
   <p class="muted" style="margin:0 0 16px">竖版给抖音、视频号、小红书，横版给 B站、YouTube、X。每个平台的引导动作都不一样。</p>
   <div class="demo">
     <video src="/demo/douyin.mp4" poster="/demo/douyin.jpg" controls playsinline preload="none" width="1080" height="1920"></video>
@@ -90,8 +90,8 @@ ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div
   </div>
 </div></section>` : ""}`;
   return layout({
-    title: "片尾工坊：一张照片批量生成各平台引导关注片尾",
-    desc: "上传一张本人照片生成 8 个表情，填上账号名，一次做好抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾视频。免费开源。",
+    title: "片尾工坊：一张照片做 YouTube 风格封面图和各平台片尾",
+    desc: "上传一张本人照片，生成 8 张 YouTube 风格的封面表情人像，再一次做好抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾视频。免费开源。",
     path: "/", body,
     script: (config.turnstileSite ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : "") + '<script src="/home.js" defer></script>',
   });
@@ -101,7 +101,7 @@ export function studioPage(id) {
   const plats = PLATFORMS.map((p) => ({ id: p.id, label: p.label, orient: p.orient }));
   const body = `
 <section><div class="wrap">
-  <h1 style="font-size:clamp(28px,3.4vw,42px)">你的<em>片尾工作台</em></h1>
+  <h1 style="font-size:clamp(28px,3.4vw,42px)">你的<em>封面和片尾</em></h1>
   <p class="status" id="status" style="margin-top:14px"></p>
   <div class="faces" id="faces" style="margin-top:18px"></div>
   <form id="cfg" hidden style="margin-top:36px">
@@ -127,7 +127,7 @@ export function studioPage(id) {
   <div id="result" hidden style="margin-top:36px"></div>
 </div></section>`;
   return layout({
-    title: "片尾工作台 · 片尾工坊", desc: "查看生成的表情，填写各平台账号名，批量生成引导关注片尾。", path: `/j/${id}`, nav: "", body,
+    title: "封面和片尾工作台 · 片尾工坊", desc: "查看生成的封面表情，填写各平台账号名，批量生成引导关注片尾。", path: `/j/${id}`, nav: "", body,
     script: `<script>window.JOB=${JSON.stringify({ id, faces: FACES.map((f) => ({ id: f.id, label: f.label })), plats })}</script><script src="/studio.js" defer></script>`,
   });
 }
@@ -142,21 +142,21 @@ export function resultBlock(id, job) {
   };
   const v = job.outputs.filter((o) => o.orient === "v"), h = job.outputs.filter((o) => o.orient === "h");
   const faces = FACES.map((x) => `<div class="card"><div class="hd"><b>${esc(x.label)}</b><span></span><a class="chip" href="${f("faces/" + x.id + ".png")}" download="表情-${esc(x.label)}.png">下载</a></div><img class="zoom" src="${f("faces/" + x.id + ".png")}" alt="${esc(x.label)}" width="1024" height="1024" loading="lazy"></div>`).join("");
-  return `<div class="bar" style="margin-top:0"><a class="btn btn-accent" href="${f("all.zip")}" download="片尾工坊-${id}.zip">全部打包下载（${job.outputs.length} 个视频、${FACES.length} 张表情）</a></div>
+  return `<div class="bar" style="margin-top:0"><a class="btn btn-accent" href="${f("all.zip")}" download="片尾工坊-${id}.zip">全部打包下载（${job.outputs.length} 个视频、${FACES.length} 张封面表情）</a></div>
 ${v.length ? `<h2 style="margin-top:28px;font-size:20px">竖版</h2><div class="g4">${v.map(vcard).join("")}</div>` : ""}
 ${h.length ? `<h2 style="margin-top:28px;font-size:20px">横版</h2><div class="g3">${h.map(vcard).join("")}</div>` : ""}
-<h2 style="margin-top:28px;font-size:20px">表情 <span class="muted small" style="font-weight:400">点图放大</span></h2><div class="g4">${faces}</div>`;
+<h2 style="margin-top:28px;font-size:20px">封面表情 <span class="muted small" style="font-weight:400">点图放大</span></h2><div class="g4">${faces}</div>`;
 }
 
 export function sharePage(id, job) {
   const ready = job.stage === "done" && job.outputs.length;
   const body = `<section><div class="wrap">
-  <h1 style="font-size:clamp(28px,3.4vw,42px)">片尾<em>成片</em></h1>
+  <h1 style="font-size:clamp(28px,3.4vw,42px)">封面和<em>片尾</em></h1>
   <p class="muted" style="margin:10px 0 24px">用片尾工坊生成。<a href="/">我也做一个</a> · <a href="/j/${id}" id="editLink" hidden>改一改重新生成</a></p>
   ${ready ? resultBlock(id, job) : `<p class="status"><span class="spin"></span>还在生成，过一会儿刷新这个页面。</p>`}
 </div></section>`;
   return layout({
-    title: "片尾成片 · 片尾工坊", desc: "片尾工坊生成的各平台引导关注片尾视频和表情，可单独下载或全部打包下载。", path: `/s/${id}`, nav: "", body,
+    title: "封面和片尾成片 · 片尾工坊", desc: "片尾工坊生成的 YouTube 风格封面表情和各平台引导关注片尾视频，可单独下载或全部打包下载。", path: `/s/${id}`, nav: "", body,
     script: `<script>try{if(localStorage.getItem("ec-${id}"))document.getElementById("editLink").hidden=false}catch(e){}</script>`,
   });
 }
