@@ -69,7 +69,7 @@ export function homePage(q) {
   </div>
   <form class="panel" id="up" autocomplete="off">
     <h2>上传照片</h2>
-    <p class="muted small" style="margin:0 0 14px">JPG、PNG 或 WebP，不超过 ${config.maxUploadMb}MB</p>
+    <p class="muted small" style="margin:0 0 14px">JPG、PNG 或 WebP，大图会自动压缩</p>
     <label class="drop" id="drop"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
       <span id="dropText"><b>点这里选照片</b><br><span class="muted small">也可以直接拖进来</span></span></label>
     <label class="check"><input type="checkbox" name="consent" required>本人照片，同意用来生成封面和片尾。</label>

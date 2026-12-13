@@ -79,7 +79,7 @@
     }
     $("#go").disabled = true;
     const r = await fetch(`/api/jobs/${id}/render`, { method: "POST", headers: { "x-job-token": token }, body: fd });
-    const j = await r.json().catch(() => ({}));
+    const j = await r.json().catch(() => ({ error: r.status === 413 ? "录音文件太大了，剪短一点再传" : `服务器出错了（${r.status}），稍后再试` }));
     if (!r.ok) { $("#go").disabled = false; return fail(j.error || "出片失败"); }
     $("#fishKey").value = "";
     poll();
