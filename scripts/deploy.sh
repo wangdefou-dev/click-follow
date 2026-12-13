@@ -96,4 +96,4 @@ docker images --format '{{.Tag}} {{.CreatedAt}}' endcard-studio | grep '^bos-' |
   | xargs -r docker rmi >/dev/null 2>&1 || true
 docker image prune -f >/dev/null 2>&1 || true
 REMOTE
-echo "==> 完成：https://endcard.defou.ai/"
+echo "==> 完成：https://outro.defou.ai/"
