@@ -18,6 +18,7 @@
     "gsap": "^3.13.0",
     "hono": "^4.7.0",
     "hyperframes": "0.10.4",
+    "puppeteer-core": "^25.19.0",
     "subset-font": "^2.4.0"
   },
   "repository": {

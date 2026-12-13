@@ -1,6 +1,6 @@
 // 工作台：等表情生成、填平台信息、出片、看结果
 (() => {
-  const { id, faces, plats } = window.JOB;
+  const { id, faces, plats, ratios, tpls, videoDays } = window.JOB;
   const token = localStorage.getItem("ec-" + id) || "";
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -86,6 +86,55 @@
   });
   const fail = (m) => { err.textContent = m; err.hidden = false; };
 
+  // ---------- 封面 ----------
+  let coverBuilt = false, coverFace = "think";
+  function drawCovers(c) {
+    if (!c?.files?.length) return;
+    const f = (name) => `/files/${id}/covers/${name}?v=${c.v}`;
+    const base = c.title.replace(/\s+/g, " ").replace(/[\\/:*?"<>|]/g, "").slice(0, 20);
+    $("#cvOut").innerHTML = tpls.map((t) => `<h3 class="cv-h">${esc(t.label)}<small>${esc(t.tip)}</small></h3><div class="cv-row">` +
+      ratios.map((r) => {
+        const file = `${t.id}-${r.id}.jpg`;
+        return `<div class="card"><div class="hd"><b>${esc(r.label)}</b><span>${esc(r.use)}</span><a class="chip" href="${f(file)}" download="${esc(base)}-${esc(t.label)}-${esc(r.name)}.jpg">下载</a></div>` +
+          `<img class="zoom" src="${f(file)}" alt="${esc(t.label)} ${esc(r.label)}" width="${r.W}" height="${r.H}" loading="lazy"></div>`;
+      }).join("") + "</div>").join("");
+  }
+  function buildCover(saved) {
+    if (coverBuilt) return;
+    coverBuilt = true;
+    if (saved) {
+      $("#cvTitle").value = saved.title; $("#cvMark").value = saved.mark || ""; $("#cvTag").value = saved.tag || "";
+      coverFace = saved.face;
+    }
+    const pick = () => ($("#cvFace").innerHTML = faces.map((f) =>
+      `<button type="button" data-face="${f.id}" aria-pressed="${f.id === coverFace}" title="${esc(f.label)}"><img src="${img(f.id)}" alt="${esc(f.label)}" width="56" height="56"></button>`).join(""));
+    pick();
+    $("#cvFace").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-face]");
+      if (!b) return;
+      coverFace = b.dataset.face;
+      $("#cvFace").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    });
+    drawCovers(saved);
+    $("#coverForm").hidden = false;
+  }
+  $("#coverForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cvErr = $("#cvErr");
+    cvErr.hidden = true;
+    const body = { title: $("#cvTitle").value.trim(), mark: $("#cvMark").value.trim(), tag: $("#cvTag").value.trim(), face: coverFace };
+    const bad = (m) => { cvErr.textContent = m; cvErr.hidden = false; };
+    if (!body.title) return bad("先填封面标题");
+    if (body.mark && !body.title.replace(/\n/g, "").includes(body.mark)) return bad("标红的词要和标题里的字一模一样");
+    $("#cvGo").disabled = true; $("#cvState").innerHTML = '<span class="spin"></span>正在出图，几秒就好';
+    const r = await fetch(`/api/jobs/${id}/cover`, { method: "POST", headers: { "x-job-token": token, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({ error: `服务器出错了（${r.status}），稍后再试` }));
+    $("#cvGo").disabled = false; $("#cvState").textContent = "";
+    if (!r.ok) return bad(j.error || "封面生成失败");
+    drawCovers(j);
+    $("#cvOut").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
+
   async function poll() {
     const r = await fetch(`/api/jobs/${id}`, { headers: { "x-job-token": token } });
     if (!r.ok) return status("这组表情已过期，<a href='/'>重新上传</a>");
@@ -93,21 +142,23 @@
     drawFaces(j.faces);
     if (j.stage === "faces") { status(`正在生成封面表情 ${j.faces.length}/${j.total}，大约需要一两分钟，可以先别关页面`, true); return setTimeout(poll, 3000); }
     if (j.stage === "faces_failed") return status(esc(j.error) + " <a href='/'>重新上传</a>");
-    if (!j.own) return status("这组表情是在别的浏览器生成的，只能在原来的浏览器里出片。");
+    if (!j.own) return status("这组表情是在别的浏览器生成的，只能在原来的浏览器里做封面和片尾。");
+    const until = new Date(j.expires), keep = `${until.getMonth() + 1} 月 ${until.getDate()} 日`;
+    buildCover(j.cover);
     buildForm(j.settings);
     $("#left").textContent = `这组表情还能出 ${j.rendersLeft} 次片尾`;
     $("#go").disabled = j.stage === "rendering" || j.rendersLeft <= 0;
     if (j.stage === "rendering") { status(esc(j.progress || "正在出片"), true); return setTimeout(poll, 2500); }
     if (j.stage === "render_failed") { status(esc(j.error)); return; }
     if (j.stage === "done") {
-      status(`片尾做好了。<a href="/s/${id}">打开成片页</a>，这个链接可以直接发给别人（7 天内有效）`);
+      status(`片尾做好了。<a href="/s/${id}">打开成片页</a>，这个链接可以直接发给别人（${videoDays} 天内有效）`);
       const html = await fetch(`/s/${id}`).then((r) => r.text());
       const box = new DOMParser().parseFromString(html, "text/html").querySelector("main .wrap");
       box.querySelector("h1")?.remove(); box.querySelector("p.muted")?.remove();
       $("#result").innerHTML = box.innerHTML; $("#result").hidden = false;
       return;
     }
-    status("封面表情做好了，可以先下载；往下填各平台的账号名，接着做片尾。");
+    status(`表情做好了，保存到 ${keep}。收藏这个页面，以后每期视频都能回来做封面。`);
   }
   poll();
 })();

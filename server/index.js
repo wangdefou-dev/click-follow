@@ -13,6 +13,7 @@ import { jobs, quota, useQuota, refundQuota } from "./db.js";
 import { FACE_IDS, PLATFORM } from "./platforms.js";
 import { generateFaces, explain } from "./openai.js";
 import { renderJob, enqueue } from "./render.js";
+import { renderCovers, TITLE_MAX } from "./cover.js";
 import { homePage, studioPage, sharePage, notFoundPage } from "./pages.js";
 
 const JOBS = path.join(config.dataDir, "jobs");
@@ -110,6 +111,7 @@ app.get("/api/jobs/:id", (c) => {
   return c.json({
     stage: job.stage, error: job.error, faces: job.faces, total: FACE_IDS.length + 1, progress: job.progress,
     outputs: job.outputs, rendersLeft: config.rendersPerJob - job.renders, settings: own ? job.settings : null, own,
+    cover: own ? job.cover : null, expires: job.created_at + config.faceDays * 86400_000,
   });
 });
 
@@ -154,13 +156,44 @@ app.post("/api/jobs/:id/render", bodyLimit({ maxSize: 30 * 1024 * 1024, onError:
   return c.json({ ok: true });
 });
 
+// 做封面：用已有表情套模板，几秒出图，不占生成次数
+const coverBusy = new Set();
+app.post("/api/jobs/:id/cover", bodyLimit({ maxSize: 16 * 1024 }), async (c) => {
+  const id = c.req.param("id");
+  const job = jobs.get(id);
+  if (!job) return c.json({ error: "不存在或已过期" }, 404);
+  if (!authed(c, job)) return c.json({ error: "只有生成这组表情的浏览器才能做封面" }, 403);
+  if (!job.faces.length || job.stage === "faces" || job.stage === "faces_failed") return c.json({ error: "表情还没做好" }, 409);
+  const b = await c.req.json().catch(() => ({}));
+  const clean = (s, n) => String(s ?? "").replace(/[\u0000-\u0009\u000b-\u001f<>]/g, "").trim().slice(0, n);
+  const title = clean(b.title, TITLE_MAX + 4).split("\n").slice(0, 2).join("\n");
+  if (!title.replace(/\s/g, "")) return c.json({ error: "先填封面标题" }, 400);
+  if ([...title.replace(/\s/g, "")].length > TITLE_MAX) return c.json({ error: `标题最多 ${TITLE_MAX} 个字，封面字越少越有人点` }, 400);
+  const face = FACE_IDS.includes(b.face) && job.faces.includes(b.face) ? b.face : null;
+  if (!face) return c.json({ error: "选一个表情" }, 400);
+  const mark = clean(b.mark, 12).replace(/\n/g, ""), tag = clean(b.tag, 16).replace(/\n/g, "");
+  if (coverBusy.has(id)) return c.json({ error: "上一组封面还在做，稍等几秒" }, 429);
+  coverBusy.add(id);
+  try {
+    const list = await renderCovers(path.join(jobDir(id), `faces/${face}.png`), path.join(jobDir(id), "covers"), { title, mark, tag });
+    const cover = { title, mark, tag, face, files: list, v: Date.now() };
+    jobs.set(id, { cover });
+    return c.json(cover);
+  } catch (e) {
+    console.error(id, "cover", e);
+    return c.json({ error: "封面生成失败，稍后再试" }, 500);
+  } finally {
+    coverBusy.delete(id);
+  }
+});
+
 // ---------- 文件 ----------
 const TYPES = { ".mp4": "video/mp4", ".jpg": "image/jpeg", ".png": "image/png", ".zip": "application/zip" };
 app.get("/files/:id/:a/:b?", async (c) => {
   const { id, a, b } = c.req.param();
   if (!ID.test(id)) return c.notFound();
   const rel = b ? `${a}/${b}` : a;
-  if (!/^(all\.zip|faces\/[a-z]+\.png|out\/[^/]+\.(mp4|jpg))$/.test(rel)) return c.notFound();
+  if (!/^(all\.zip|faces\/[a-z]+\.png|covers\/[a-z]+-[a-z]\.jpg|out\/[^/]+\.(mp4|jpg))$/.test(rel)) return c.notFound();
   const file = path.join(jobDir(id), rel);
   if (!file.startsWith(jobDir(id) + path.sep)) return c.notFound();
   const st = await fsp.stat(file).catch(() => null);
@@ -179,11 +212,19 @@ app.get("/files/:id/:a/:b?", async (c) => {
 app.use("/*", serveStatic({ root: path.relative(process.cwd(), path.join(ROOT, "public")) || "." }));
 app.notFound((c) => c.html(notFoundPage(), 404));
 
-// 过期清理：每小时一次
+// 过期清理：每小时一次。表情和封面留 faceDays 天；片尾视频体积大，出片后留 retainDays 天
 async function cleanup() {
-  for (const id of jobs.old(Date.now() - config.retainDays * 86400_000)) {
+  for (const id of jobs.old(Date.now() - config.faceDays * 86400_000)) {
     await fsp.rm(jobDir(id), { recursive: true, force: true });
     jobs.remove(id);
+  }
+  for (const id of jobs.withVideos()) {
+    const st = await fsp.stat(path.join(jobDir(id), "out")).catch(() => null);
+    if (st && st.mtimeMs > Date.now() - config.retainDays * 86400_000) continue;
+    await fsp.rm(path.join(jobDir(id), "out"), { recursive: true, force: true });
+    await fsp.rm(path.join(jobDir(id), "all.zip"), { force: true });
+    const job = jobs.get(id);
+    jobs.set(id, { outputs: [], ...(job?.stage === "done" ? { stage: "ready" } : {}) });
   }
 }
 setInterval(cleanup, 3600_000).unref();

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT, config } from "./config.js";
 import { FACES, PLATFORMS } from "./platforms.js";
+import { RATIOS, TEMPLATES, TITLE_MAX } from "./cover.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const REPO = "https://github.com/wangdefou-dev/outro-studio";
@@ -41,7 +42,7 @@ function layout({ title, desc, path, body, nav = "home", script = "" }) {
   <nav><a href="/" class="${nav === "home" ? "on" : ""}">首页</a><a href="${REPO}" rel="noopener">开源代码</a><a href="${SITE}" rel="noopener">得否</a><a href="${X}" rel="noopener" class="x" aria-label="得否的 X">${X_ICON}<span>关注</span></a></nav>
 </div></header>
 <main>${body}</main>
-<footer><div class="wrap"><span>片尾工坊 · <a href="${SITE}" rel="noopener">得否</a>出品</span><a href="${X}" rel="noopener">X @wangdefou</a><a href="${REPO}" rel="noopener">GitHub 开源（MIT）</a><span>上传的照片和成片保留 ${config.retainDays} 天后自动删除</span></div></footer>
+<footer><div class="wrap"><span>片尾工坊 · <a href="${SITE}" rel="noopener">得否</a>出品</span><a href="${X}" rel="noopener">X @wangdefou</a><a href="${REPO}" rel="noopener">GitHub 开源（MIT）</a><span>照片用完即删，表情保留 ${config.faceDays} 天，片尾视频保留 ${config.retainDays} 天</span></div></footer>
 <div id="lb" hidden><img alt="大图"></div>
 <script src="/common.js" defer></script>
 ${script}
@@ -51,6 +52,7 @@ ${script}
 
 // 首页演示视频放在 public/demo/（不进仓库），没有就不显示这一块
 const hasDemo = () => fs.existsSync(path.join(ROOT, "public/demo/douyin.mp4"));
+const hasDemoCovers = () => TEMPLATES.every((t) => fs.existsSync(path.join(ROOT, `public/demo/covers/${t.id}-h.jpg`)));
 const hasDemoFaces = () => FACES.every((f) => fs.existsSync(path.join(ROOT, `public/demo/faces/${f.id}.webp`)));
 
 export function homePage(q) {
@@ -60,10 +62,10 @@ export function homePage(q) {
 <div class="wrap hero">
   <div>
     <h1><span>一张照片</span><span><em>封面</em>和<em>片尾</em>都有了</span></h1>
-    <p class="lead"><span>8 张 YouTube 风格的封面表情人像</span><span>六个平台的引导关注片尾，一次做好</span><span>免费、开源</span></p>
+    <p class="lead"><span>8 种 YouTube 风格的表情人像</span><span>每期输入标题，封面三种尺寸一起出</span><span>六个平台的引导关注片尾，一次做好</span></p>
     <div class="steps">
       <div class="step"><span class="no">01</span><h3>传照片</h3><p>正脸半身照效果最好</p></div>
-      <div class="step"><span class="no">02</span><h3>出封面图</h3><p>YouTube 风格大表情</p></div>
+      <div class="step"><span class="no">02</span><h3>出封面图</h3><p>输入标题，三种尺寸</p></div>
       <div class="step"><span class="no">03</span><h3>做片尾</h3><p>六个平台一次做好</p></div>
     </div>
   </div>
@@ -80,8 +82,10 @@ export function homePage(q) {
 </div>
 ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div class="wrap">
   <h2>做出来是这样的</h2>
-  ${hasDemoFaces() ? `<h3 class="demo-h">封面图：一张照片 8 种表情</h3>
+  ${hasDemoFaces() ? `<h3 class="demo-h">表情：一张照片 8 种表情</h3>
   <div class="demo-faces">${FACES.map((f) => `<figure><img class="zoom" src="/demo/faces/${f.id}.webp" alt="${f.label}" width="768" height="768" loading="lazy"><figcaption>${f.label}</figcaption></figure>`).join("")}</div>
+  ${hasDemoCovers() ? `<h3 class="demo-h">封面：输入标题，三种版式</h3>
+  <div class="demo-covers">${TEMPLATES.map((t) => `<figure><img class="zoom" src="/demo/covers/${t.id}-h.jpg" alt="${t.label}封面示例" width="1280" height="720" loading="lazy"><figcaption>${t.label}</figcaption></figure>`).join("")}</div>` : ""}
   <h3 class="demo-h">批量片尾：六个平台一次做好</h3>` : ""}
   <p class="muted" style="margin:0 0 16px">竖版给抖音、视频号、小红书，横版给 B站、YouTube、X。每个平台的引导动作都不一样。</p>
   <div class="demo">
@@ -91,7 +95,7 @@ ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div
 </div></section>` : ""}`;
   return layout({
     title: "片尾工坊：一张照片做 YouTube 风格封面图和各平台片尾",
-    desc: "上传一张本人照片，生成 8 张 YouTube 风格的封面表情人像，再一次做好抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾视频。免费开源。",
+    desc: "上传一张本人照片，生成 8 种 YouTube 风格表情人像，每期输入标题就出三种尺寸的视频封面，再一次做好六个平台的引导关注片尾。免费开源。",
     path: "/", body,
     script: (config.turnstileSite ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : "") + '<script src="/home.js" defer></script>',
   });
@@ -104,8 +108,26 @@ export function studioPage(id) {
   <h1 style="font-size:clamp(28px,3.4vw,42px)">你的<em>封面和片尾</em></h1>
   <p class="status" id="status" style="margin-top:14px"></p>
   <div class="faces" id="faces" style="margin-top:18px"></div>
-  <form id="cfg" hidden style="margin-top:36px">
-    <h2>每个平台填一下</h2>
+  <form id="coverForm" hidden style="margin-top:40px">
+    <h2>做封面</h2>
+    <p class="muted" style="margin:0 0 16px">填这期视频的标题，一次出三种版式、三种尺寸。不占生成次数，以后每期视频都可以回来做。</p>
+    <div class="panel cover-panel">
+      <div class="row2">
+        <label class="field"><span>标题（${TITLE_MAX} 字以内，越短越好；想自己断行就按回车）</span><textarea id="cvTitle" rows="2" maxlength="${TITLE_MAX + 4}" placeholder="比如：Claude Code 真的值得买吗？"></textarea></label>
+        <div>
+          <label class="field"><span>标红的词（选填，要和标题里的字一样）</span><input id="cvMark" maxlength="12" placeholder="比如：值得买"></label>
+          <label class="field"><span>小标签（选填，比如期数、栏目名）</span><input id="cvTag" maxlength="16" placeholder="比如：得否实测"></label>
+        </div>
+      </div>
+      <span class="field"><span>用哪个表情</span></span>
+      <div class="pick" id="cvFace"></div>
+      <div class="bar" style="margin-top:16px"><button class="btn btn-accent" id="cvGo">生成封面</button><span class="muted small" id="cvState"></span></div>
+      <p class="err" id="cvErr" hidden></p>
+    </div>
+    <div id="cvOut"></div>
+  </form>
+  <form id="cfg" hidden style="margin-top:48px">
+    <h2>做片尾</h2>
     <p class="muted" style="margin:0 0 16px">先在这里填一次，会同步到所有平台；个别平台不一样再单独改。不想要的平台取消勾选。</p>
     <div class="row2 panel" style="padding:18px 20px;margin-bottom:16px">
       <label class="field"><span>账号名</span><input id="allName" maxlength="24" placeholder="比如：得否"></label>
@@ -127,8 +149,8 @@ export function studioPage(id) {
   <div id="result" hidden style="margin-top:36px"></div>
 </div></section>`;
   return layout({
-    title: "封面和片尾工作台 · 片尾工坊", desc: "查看生成的封面表情，填写各平台账号名，批量生成引导关注片尾。", path: `/j/${id}`, nav: "", body,
-    script: `<script>window.JOB=${JSON.stringify({ id, faces: FACES.map((f) => ({ id: f.id, label: f.label })), plats })}</script><script src="/studio.js" defer></script>`,
+    title: "封面和片尾工作台 · 片尾工坊", desc: "查看生成的表情，输入标题一键出三种尺寸的视频封面，再填各平台账号名批量生成引导关注片尾。", path: `/j/${id}`, nav: "", body,
+    script: `<script>window.JOB=${JSON.stringify({ id, faces: FACES.map((f) => ({ id: f.id, label: f.label })), plats, ratios: RATIOS.map(({ id, label, name, use, W, H }) => ({ id, label, name, use, W, H })), tpls: TEMPLATES, videoDays: config.retainDays })}</script><script src="/studio.js" defer></script>`,
   });
 }
 
@@ -142,10 +164,10 @@ export function resultBlock(id, job) {
   };
   const v = job.outputs.filter((o) => o.orient === "v"), h = job.outputs.filter((o) => o.orient === "h");
   const faces = FACES.map((x) => `<div class="card"><div class="hd"><b>${esc(x.label)}</b><span></span><a class="chip" href="${f("faces/" + x.id + ".png")}" download="表情-${esc(x.label)}.png">下载</a></div><img class="zoom" src="${f("faces/" + x.id + ".png")}" alt="${esc(x.label)}" width="1024" height="1024" loading="lazy"></div>`).join("");
-  return `<div class="bar" style="margin-top:0"><a class="btn btn-accent" href="${f("all.zip")}" download="片尾工坊-${id}.zip">全部打包下载（${job.outputs.length} 个视频、${FACES.length} 张封面表情）</a></div>
+  return `<div class="bar" style="margin-top:0"><a class="btn btn-accent" href="${f("all.zip")}" download="片尾工坊-${id}.zip">全部打包下载（${job.outputs.length} 个视频、${FACES.length} 张表情）</a></div>
 ${v.length ? `<h2 style="margin-top:28px;font-size:20px">竖版</h2><div class="g4">${v.map(vcard).join("")}</div>` : ""}
 ${h.length ? `<h2 style="margin-top:28px;font-size:20px">横版</h2><div class="g3">${h.map(vcard).join("")}</div>` : ""}
-<h2 style="margin-top:28px;font-size:20px">封面表情 <span class="muted small" style="font-weight:400">点图放大</span></h2><div class="g4">${faces}</div>`;
+<h2 style="margin-top:28px;font-size:20px">表情 <span class="muted small" style="font-weight:400">点图放大</span></h2><div class="g4">${faces}</div>`;
 }
 
 export function sharePage(id, job) {
@@ -162,5 +184,5 @@ export function sharePage(id, job) {
 }
 
 export function notFoundPage() {
-  return layout({ title: "找不到这个页面 · 片尾工坊", desc: "链接已过期或不存在，照片和成片会在生成后自动删除。", path: "/404", nav: "", body: `<section><div class="wrap"><h1 style="font-size:36px">链接已过期</h1><p class="lead">照片和成片在生成 ${config.retainDays} 天后会自动删除。<a href="/">重新做一个</a></p></div></section>` });
+  return layout({ title: "找不到这个页面 · 片尾工坊", desc: "链接已过期或不存在，照片和成片会在生成后自动删除。", path: "/404", nav: "", body: `<section><div class="wrap"><h1 style="font-size:36px">链接已过期</h1><p class="lead">表情保留 ${config.faceDays} 天，片尾视频保留 ${config.retainDays} 天，到期自动删除。<a href="/">重新做一个</a></p></div></section>` });
 }

@@ -1,17 +1,19 @@
 # 片尾工坊
 
-一张本人照片，做两件事：
+一张本人照片，做三件事：
 
-1. **YouTube 风格封面图**：生成 8 张大表情人像（指向你、惊讶、思考……），直接拿去做视频封面。
-2. **批量片尾**：填上各平台的账号名，一次做好抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾视频。
+1. **表情人像**：生成 8 张 YouTube 风格的大表情人像（指向你、惊讶、思考……）。
+2. **视频封面**：每期输入标题，套深色模板一次出三种版式、三种尺寸（16:9、9:16、3:4）。不调生图接口，不花钱。
+3. **批量片尾**：填上各平台的账号名，一次做好抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾视频。
 
-Upload one photo, get 8 YouTube-style thumbnail portraits, and batch-render "follow me" end cards for Douyin, WeChat Channels, Xiaohongshu, Bilibili, YouTube and X.
+Upload one photo, get 8 YouTube-style thumbnail portraits, make titled video covers in three aspect ratios, and batch-render "follow me" end cards for Douyin, WeChat Channels, Xiaohongshu, Bilibili, YouTube and X.
 
 ![片尾工坊](public/og.png)
 
 ## 能做什么
 
 - **YouTube 风格封面表情**：指向你、点赞、惊讶、思考、大笑、挥手、比心、嘘，外加一张头像。每张都能单独下载，做封面直接用，片尾也用这组表情。
+- **每期回来做封面**：填标题、选要标红的词和小标签，三种版式（左字右人、人物居中、红块重点）各出 16:9（B站、YouTube、X）、9:16（抖音、视频号）、3:4（小红书）三个尺寸，几秒出图。表情保留 30 天，期间随时回来做下一期。
 - **每个平台的动作都不一样**：抖音点关注，视频号转给朋友，小红书先收藏，B站一键三连，YouTube 订阅加小铃铛，X 点赞、转帖、收藏。
 - **竖版横版一次出齐**：抖音、视频号、小红书是 1080×1920，B站、YouTube、X 是 1920×1080，每条 5–7 秒，带点击音效。
 - **可选口播**：填上自己的 Fish Audio 密钥，再传一段 10–60 秒的录音，就会用你的声音念片尾，另出一份有口播版。克隆的声音用完就删。

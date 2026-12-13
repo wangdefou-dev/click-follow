@@ -17,7 +17,8 @@ export const config = {
   perIpDaily: num("PER_IP_DAILY", 2), // 每个 IP 每天能生成几次表情
   globalDaily: num("GLOBAL_DAILY", 30), // 全站每天最多生成几次表情（控制生图费用）
   rendersPerJob: num("RENDERS_PER_JOB", 5), // 每组表情最多重新出几次片尾
-  retainDays: num("RETAIN_DAYS", 7), // 上传和成片保留几天
+  retainDays: num("RETAIN_DAYS", 7), // 片尾视频保留几天
+  faceDays: num("FACE_RETAIN_DAYS", 30), // 表情保留几天（期间随时回来做封面）
   maxUploadMb: num("MAX_UPLOAD_MB", 10),
   turnstileSite: env("TURNSTILE_SITE_KEY", ""),
   turnstileSecret: env("TURNSTILE_SECRET_KEY", ""),
