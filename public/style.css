@@ -114,3 +114,4 @@ details.more summary{cursor:pointer;font-weight:800}
 .hero .step{padding:20px}.hero .step p{white-space:nowrap}
 .hero .drop{min-height:0;height:340px}.hero .drop img{max-height:270px;max-width:100%;object-fit:contain}
 @media(max-width:1180px){.hero .steps{grid-template-columns:1fr;gap:10px}.hero .step{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;padding:14px 18px;border-radius:14px}.hero .step h3{margin:0;font-size:16px}.hero .step p{grid-column:2;margin:2px 0 0;font-size:14px}}
+@media(max-width:680px){.hero .drop{height:auto;min-height:200px}.hero .drop img{max-height:300px}}
