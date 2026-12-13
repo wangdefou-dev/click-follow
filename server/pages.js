@@ -5,15 +5,14 @@ import { ROOT, config } from "./config.js";
 import { FACES, PLATFORMS } from "./platforms.js";
 import { RATIOS, TEMPLATES, TITLE_MAX } from "./cover.js";
 import { quotaText } from "./db.js";
+import { SITE_NAME, REPO, AUTHOR_URL as SITE, X_URL as X, faqs, homeJsonLd } from "./seo.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const REPO = "https://github.com/wangdefou-dev/click-follow";
-const SITE = "https://wangdefou.com";
-const X = "https://x.com/wangdefou";
 const X_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`;
 const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#b4321f"/><path d="M24 19 L46 32 L24 45 Z" fill="#fffdf9"/></svg>';
 
-function layout({ title, desc, path, body, nav = "home", script = "" }) {
+const NOINDEX = "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai";
+function layout({ title, desc, path, body, nav = "home", script = "", index = false, jsonld = [] }) {
   const url = config.siteUrl + path;
   return `<!doctype html>
 <html lang="zh-CN">
@@ -22,29 +21,39 @@ function layout({ title, desc, path, body, nav = "home", script = "" }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<meta name="robots" content="${index ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" : NOINDEX}">
+<meta name="author" content="得否">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="${esc(url)}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="${SITE_NAME}">
+<meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(config.siteUrl)}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${SITE_NAME}：一张照片，封面和片尾都有了">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@wangdefou">
+<meta name="twitter:creator" content="@wangdefou">
 <meta name="theme-color" content="#f6f3ee">
 <link rel="stylesheet" href="/style.css">
+${jsonld.map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/">${LOGO}点开就关注</a>
-  <nav><a href="/" class="${nav === "home" ? "on" : ""}">首页</a><a href="${REPO}" rel="noopener">开源代码</a><a href="${SITE}" rel="noopener">得否</a><a href="${X}" rel="noopener" class="x" aria-label="得否的 X">${X_ICON}<span>关注</span></a></nav>
+  <nav><a href="/" class="${nav === "home" ? "on" : ""}">首页</a><a href="${REPO}" rel="noopener">开源代码</a><a href="${SITE}" rel="noopener">得否</a><a href="${X}" rel="noopener" class="x" aria-label="在 X 上关注得否">${X_ICON}<span>关注</span></a></nav>
 </div></header>
 <main>${body}</main>
 <footer><div class="wrap"><span>点开就关注 · <a href="${SITE}" rel="noopener">得否</a>出品</span><a href="${X}" rel="noopener">X @wangdefou</a><a href="${REPO}" rel="noopener">GitHub 开源（MIT）</a><span>照片用完即删，表情保留 ${config.faceDays} 天，片尾视频保留 ${config.retainDays} 天</span></div></footer>
-<div id="lb" hidden><img alt="大图"></div>
+<div id="lb" hidden><img alt="大图" width="1024" height="1024"></div>
 <script src="/common.js" defer></script>
 ${script}
 </body>
@@ -55,7 +64,7 @@ ${script}
 const hasDemo = () => fs.existsSync(path.join(ROOT, "public/demo/douyin.mp4"));
 // 首页封面示例：深色、亮色各挑一种，三个尺寸一排
 const DEMO_COVER_TPLS = [["side", "深色"], ["red", "亮色"]];
-const hasDemoCovers = () => DEMO_COVER_TPLS.every(([t]) => RATIOS.every((r) => fs.existsSync(path.join(ROOT, `public/demo/covers/${t}-${r.id}.jpg`))));
+const hasDemoCovers = () => DEMO_COVER_TPLS.every(([t]) => RATIOS.every((r) => fs.existsSync(path.join(ROOT, `public/demo/covers/${t}-${r.id}.webp`))));
 const DEMO_SIZE = { h: [1280, 720], v: [540, 960], p: [600, 800] };
 const hasDemoFaces = () => FACES.every((f) => fs.existsSync(path.join(ROOT, `public/demo/faces/${f.id}.webp`)));
 
@@ -68,9 +77,9 @@ export function homePage(q) {
     <h1><span>封面让人点开</span><span><em>片尾让人关注</em></span></h1>
     <p class="lead"><span>传一张照片，先做出 8 种 YouTube 风格表情包</span><span>每期输入标题，六种版式、三个尺寸的封面一起出</span><span>六个平台的引导关注片尾，一次做好</span></p>
     <div class="steps">
-      <div class="step"><span class="no">01</span><h3>出表情包</h3><p>正脸半身照效果最好</p></div>
-      <div class="step"><span class="no">02</span><h3>做封面</h3><p>输入标题，六种版式</p></div>
-      <div class="step"><span class="no">03</span><h3>做片尾</h3><p>六个平台一次做好</p></div>
+      <div class="step"><span class="no">01</span><h2 class="step-t">出表情包</h2><p>正脸半身照效果最好</p></div>
+      <div class="step"><span class="no">02</span><h2 class="step-t">做封面</h2><p>输入标题，六种版式</p></div>
+      <div class="step"><span class="no">03</span><h2 class="step-t">做片尾</h2><p>六个平台一次做好</p></div>
     </div>
   </div>
   <form class="panel" id="up" autocomplete="off">
@@ -93,20 +102,24 @@ ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div
     const t = TEMPLATES.find((x) => x.id === id);
     return `<p class="demo-cv-h">${t.label}<small>${tone}</small></p><div class="demo-covers">` + RATIOS.map((r) => {
       const [w, h] = DEMO_SIZE[r.id];
-      return `<figure style="flex-grow:${(r.W / r.H).toFixed(4)}"><img class="zoom" src="/demo/covers/${id}-${r.id}.jpg" alt="${t.label}封面示例 ${r.label}" width="${w}" height="${h}" loading="lazy"><figcaption><b>${r.label}</b>${r.use}</figcaption></figure>`;
+      return `<figure style="flex-grow:${(r.W / r.H).toFixed(4)}"><img class="zoom" src="/demo/covers/${id}-${r.id}.webp" alt="${t.label}封面示例 ${r.label}" width="${w}" height="${h}" loading="lazy"><figcaption><b>${r.label}</b>${r.use}</figcaption></figure>`;
     }).join("") + "</div>";
   }).join("")}` : ""}
   <h3 class="demo-h">批量片尾：六个平台一次做好</h3>` : ""}
   <p class="muted" style="margin:0 0 16px">竖版给抖音、视频号、小红书，横版给 B站、YouTube、X。每个平台的引导动作都不一样。</p>
   <div class="demo">
-    <video src="/demo/douyin.mp4" poster="/demo/douyin.jpg" controls playsinline preload="none" width="1080" height="1920"></video>
-    <video src="/demo/bilibili.mp4" poster="/demo/bilibili.jpg" controls playsinline preload="none" width="1920" height="1080"></video>
+    <video src="/demo/douyin.mp4" poster="/demo/douyin.jpg" controls playsinline preload="none" width="1080" height="1920" aria-label="抖音竖版片尾示例"></video>
+    <video src="/demo/bilibili.mp4" poster="/demo/bilibili.jpg" controls playsinline preload="none" width="1920" height="1080" aria-label="B站横版片尾示例"></video>
   </div>
-</div></section>` : ""}`;
+</div></section>` : ""}
+<section><div class="wrap">
+  <h2>常见问题</h2>
+  <div class="faq">${faqs().map(({ q, a }) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+</div></section>`;
   return layout({
     title: "点开就关注：一张照片做表情包、视频封面和各平台引导关注片尾",
     desc: "封面让人点开，片尾让人关注。上传一张本人照片，生成 8 种 YouTube 风格表情包，每期输入标题出六种版式、三个尺寸的视频封面，再一次做好六个平台的引导关注片尾。免费开源。",
-    path: "/", body,
+    path: "/", body, index: true, jsonld: homeJsonLd(),
     script: (config.turnstileSite ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : "") + '<script src="/home.js" defer></script>',
   });
 }
@@ -224,5 +237,5 @@ export function sharePage(id, job) {
 }
 
 export function notFoundPage() {
-  return layout({ title: "找不到这个页面 · 点开就关注", desc: "链接已过期或不存在，照片和成片会在生成后自动删除。", path: "/404", nav: "", body: `<section><div class="wrap"><h1 style="font-size:36px">链接已过期</h1><p class="lead">表情保留 ${config.faceDays} 天，片尾视频保留 ${config.retainDays} 天，到期自动删除。<a href="/">重新做一个</a></p></div></section>` });
+  return layout({ title: "找不到这个页面 · 点开就关注", desc: `这个链接已过期或不存在。点开就关注会按时删除照片和成片：原照片生成完表情就删，表情和封面保留 ${config.faceDays} 天，片尾视频保留 ${config.retainDays} 天。`, path: "/404", nav: "", body: `<section><div class="wrap"><h1 style="font-size:36px">链接已过期</h1><p class="lead">表情保留 ${config.faceDays} 天，片尾视频保留 ${config.retainDays} 天，到期自动删除。<a href="/">重新做一个</a></p></div></section>` });
 }

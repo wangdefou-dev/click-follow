@@ -1,0 +1,14 @@
+{
+  "name": "点开就关注",
+  "short_name": "点开就关注",
+  "description": "封面让人点开，片尾让人关注。一张照片做表情包、视频封面和各平台引导关注片尾。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ee",
+  "theme_color": "#f6f3ee",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

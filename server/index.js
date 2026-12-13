@@ -17,6 +17,7 @@ import { generateFaces, explain } from "./openai.js";
 import { renderJob, enqueue } from "./render.js";
 import { renderCovers, TITLE_MAX, TEMPLATES, RATIOS } from "./cover.js";
 import { homePage, studioPage, sharePage, notFoundPage, zipName } from "./pages.js";
+import { INDEXABLE, robotsTxt, sitemapXml, llmsTxt, llmsFullTxt } from "./seo.js";
 
 const JOBS = path.join(config.dataDir, "jobs");
 fs.mkdirSync(JOBS, { recursive: true });
@@ -27,7 +28,7 @@ const jobDir = (id) => path.join(JOBS, id);
 const NOINDEX = "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai";
 app.use("*", async (c, next) => {
   await next();
-  c.header("X-Robots-Tag", NOINDEX);
+  if (!INDEXABLE.test(c.req.path)) c.header("X-Robots-Tag", NOINDEX); // 只有首页和公开资料让收录
   c.header("Referrer-Policy", "no-referrer");
   c.header("X-Content-Type-Options", "nosniff");
 });
@@ -73,7 +74,10 @@ app.get("/s/:id", (c) => {
   const job = ID.test(id) && jobs.get(id);
   return job ? c.html(sharePage(id, job)) : c.html(notFoundPage(), 404);
 });
-app.get("/robots.txt", (c) => c.text("User-agent: *\nDisallow: /\n"));
+app.get("/robots.txt", (c) => c.text(robotsTxt()));
+app.get("/sitemap.xml", (c) => c.body(sitemapXml(), 200, { "Content-Type": "application/xml; charset=utf-8" }));
+app.get("/llms.txt", (c) => c.body(llmsTxt(), 200, { "Content-Type": "text/markdown; charset=utf-8" }));
+app.get("/llms-full.txt", (c) => c.body(llmsFullTxt(), 200, { "Content-Type": "text/markdown; charset=utf-8" }));
 
 // ---------- 接口 ----------
 app.post("/api/jobs", bodyLimit({ maxSize: (config.maxUploadMb + 1) * 1024 * 1024, onError: (c) => c.json({ error: `照片不能超过 ${config.maxUploadMb}MB` }, 413) }), async (c) => {
@@ -244,6 +248,13 @@ app.get("/files/:id/:a/:b?", async (c) => {
   return new Response(fs.createReadStream(file), { headers: { ...headers, "Content-Length": String(st.size) } });
 });
 
+// 静态文件缓存：示例和图标一周，样式脚本一小时（文件名不带版本号，不能缓存太久）
+app.use("/*", async (c, next) => {
+  await next();
+  if (c.res.status !== 200 || c.res.headers.get("Cache-Control")) return;
+  if (/^\/(demo\/|og\.png|favicon|apple-touch-icon|icon-)/.test(c.req.path)) c.header("Cache-Control", "public, max-age=604800");
+  else if (/\.(css|js|webmanifest)$/.test(c.req.path)) c.header("Cache-Control", "public, max-age=3600");
+});
 app.use("/*", serveStatic({ root: path.relative(process.cwd(), path.join(ROOT, "public")) || "." }));
 app.notFound((c) => c.html(notFoundPage(), 404));
 
