@@ -5,3 +5,4 @@ assets/fonts/*.ttf
 public/demo/
 .DS_Store
 models/
+scripts/brand/icon-512.png
