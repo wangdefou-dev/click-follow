@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 LOCK="$(git rev-parse --git-dir)/deploy.lock"
-mkdir "$LOCK" 2>/dev/null || { echo "!! 已经有一个部署在跑（锁 $LOCK）；确认没有在跑后删掉这个目录再试"; exit 1; }
+mkdir "$LOCK" 2>/dev/null || { echo "!! 已经有一个部署在跑（锁 ${LOCK}）；确认没有在跑后删掉这个目录再试"; exit 1; }
 SRC=
 trap 'rmdir "$LOCK"; [ -n "$SRC" ] && rm -rf "$SRC" || true' EXIT
 
