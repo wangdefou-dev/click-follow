@@ -96,9 +96,10 @@
     $("#cvOut").innerHTML = tpls.filter((t) => has.has(t.id)).map((t) => `<h3 class="cv-h">${esc(t.label)}<small>${esc(t.tip)}</small></h3><div class="cv-row">` +
       ratios.map((r) => {
         const file = `${t.id}-${r.id}.jpg`;
-        return `<div class="card"><div class="hd"><b>${esc(r.label)}</b><span>${esc(r.use)}</span><a class="chip" href="${f(file)}" download="${esc(base)}-${esc(t.label)}-${esc(r.name)}.jpg">下载</a></div>` +
-          `<img class="zoom" src="${f(file)}" alt="${esc(t.label)} ${esc(r.label)}" width="${r.W}" height="${r.H}" loading="lazy"></div>`;
-      }).join("") + "</div>").join("");
+        return `<div class="card"><div class="hd"><b>${esc(r.label)}</b><span></span><a class="chip" href="${f(file)}" download="${esc(base)}-${esc(t.label)}-${esc(r.name)}.jpg">下载</a></div>` +
+          `<img class="zoom" src="${f(file)}" alt="${esc(t.label)} ${esc(r.label)}" width="${r.W}" height="${r.H}" loading="lazy"><p class="use">${esc(r.use)}</p></div>`;
+      }).join("") + "</div>").join("") +
+      `<div class="bar cv-next"><button type="button" class="btn btn-line" data-goto="end">下一步：做片尾</button></div>`;
   }
   function buildCover(saved) {
     if (coverBuilt) return;
@@ -136,6 +137,17 @@
     $("#cvOut").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
 
+  // ---------- 两步：做封面 / 做片尾 ----------
+  function step(name, scroll) {
+    $("#stepTabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.dataset.step === name));
+    $("#paneCover").hidden = name !== "cover";
+    $("#paneEnd").hidden = name !== "end";
+    if (scroll) $("#stepTabs").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+  $("#stepTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-step]"); if (b) step(b.dataset.step); });
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-goto]"); if (b) step(b.dataset.goto, true); });
+  let stepped = false;
+
   async function poll() {
     const r = await fetch(`/api/jobs/${id}`, { headers: { "x-job-token": token } });
     if (!r.ok) return status("这组表情已过期，<a href='/'>重新上传</a>");
@@ -147,6 +159,11 @@
     const until = new Date(j.expires), keep = `${until.getMonth() + 1} 月 ${until.getDate()} 日`;
     buildCover(j.cover);
     buildForm(j.settings);
+    if (!stepped) { // 第一次进来：在出片或已有片尾就直接停在第二步
+      stepped = true;
+      $("#stepTabs").hidden = false;
+      step(j.stage === "rendering" || j.stage === "done" || j.stage === "render_failed" || location.hash === "#end" ? "end" : "cover");
+    }
     $("#left").textContent = `这组表情还能出 ${j.rendersLeft} 次片尾`;
     $("#go").disabled = j.stage === "rendering" || j.rendersLeft <= 0;
     if (j.stage === "rendering") { status(esc(j.progress || "正在出片"), true); return setTimeout(poll, 2500); }

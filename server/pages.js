@@ -114,8 +114,12 @@ export function studioPage(id) {
     <div class="faces" id="faces"></div>
   </aside>
   <div class="studio-main">
+  <div class="step-tabs" role="tablist" id="stepTabs" hidden>
+    <button type="button" role="tab" data-step="cover" aria-selected="true"><span>1</span>做封面</button>
+    <button type="button" role="tab" data-step="end" aria-selected="false"><span>2</span>做片尾</button>
+  </div>
+  <div id="paneCover" role="tabpanel">
   <form id="coverForm" hidden>
-    <h2>做封面</h2>
     <p class="muted" style="margin:0 0 16px">填这期视频的标题，一次出深色、亮色六种版式，每种三个尺寸。不占生成次数，以后每期视频都可以回来做。</p>
     <div class="panel cover-panel">
       <div class="row2">
@@ -127,13 +131,14 @@ export function studioPage(id) {
       </div>
       <span class="field"><span>用哪个表情</span></span>
       <div class="pick" id="cvFace"></div>
-      <div class="bar" style="margin-top:16px"><button class="btn btn-accent" id="cvGo">生成封面</button><span class="muted small" id="cvState"></span></div>
+      <div class="bar" style="margin-top:16px"><button class="btn btn-accent" id="cvGo">生成封面</button><button type="button" class="btn btn-line" data-goto="end">下一步：做片尾</button><span class="muted small" id="cvState"></span></div>
       <p class="err" id="cvErr" hidden></p>
     </div>
     <div id="cvOut"></div>
   </form>
-  <form id="cfg" hidden style="margin-top:48px">
-    <h2>做片尾</h2>
+  </div>
+  <div id="paneEnd" role="tabpanel" hidden>
+  <form id="cfg" hidden>
     <p class="muted" style="margin:0 0 16px">先在这里填一次，会同步到所有平台；个别平台不一样再单独改。不想要的平台取消勾选。</p>
     <div class="row2 panel" style="padding:18px 20px;margin-bottom:16px">
       <label class="field"><span>账号名</span><input id="allName" maxlength="24" placeholder="比如：得否"></label>
@@ -153,6 +158,7 @@ export function studioPage(id) {
     <p class="err" id="err" hidden></p>
   </form>
   <div id="result" hidden style="margin-top:36px"></div>
+  </div>
   </div>
   </div>
 </div></section>`;
