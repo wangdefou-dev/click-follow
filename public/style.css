@@ -142,14 +142,3 @@ details.more summary{cursor:pointer;font-weight:800}
 @media(max-width:900px){.studio{grid-template-columns:1fr;gap:32px}.studio-side{position:static}.studio-side .faces{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:680px){.studio-main .plats{grid-template-columns:1fr}}
 .studio-side:has(.faces:empty) .side-h{display:none}
-.side-h small{color:var(--muted);font-weight:500;font-size:13px;margin-left:8px}
-.face .face-pick{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
-.face .face-pick img{width:100%;height:100%;object-fit:cover;display:block}
-.faces.picking .face-pick{cursor:pointer}
-.faces.picking .face{outline:3px solid transparent;outline-offset:2px;transition:outline-color .15s}
-.faces.picking .face.on{outline-color:var(--accent)}
-.face em{display:none;position:absolute;left:8px;top:8px;background:var(--accent);color:#fff;font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:5px 8px;border-radius:999px}
-.faces.picking .face.on em{display:block}
-.face .face-zoom{position:absolute;right:6px;top:6px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:rgba(0,0,0,.45);color:#fff;cursor:zoom-in;opacity:.85}
-.face .face-zoom:hover,.face .face-zoom:focus-visible{opacity:1;background:rgba(0,0,0,.7)}
-.cv-face{margin:4px 0 0;font-size:14px;color:var(--muted)}.cv-face b{color:var(--ink)}
