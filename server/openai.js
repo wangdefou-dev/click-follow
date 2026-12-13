@@ -1,5 +1,7 @@
 // 用 OpenAI 图像编辑接口，把一张照片变成一组表情（透明背景 PNG）
 import fs from "node:fs/promises";
+import https from "node:https";
+import http from "node:http";
 import path from "node:path";
 import { config } from "./config.js";
 import { FACES } from "./platforms.js";
@@ -23,6 +25,27 @@ let transparentOk = true; // 模型不支持透明背景时自动改用纯色背
 const NO_RETRY = new Set(["model_not_found", "credit_balance_exhausted", "insufficient_quota", "billing_hard_limit_reached"]);
 
 class ImageError extends Error {}
+
+// 不用全局 fetch：Node 24 的 undici 在连接中途出错时会抛出无法捕获的异常，直接把进程带崩
+async function post(url, form, headers) {
+  const req = new Request(url, { method: "POST", body: form }); // 只借它把 FormData 编码成 multipart
+  const body = Buffer.from(await req.arrayBuffer());
+  const u = new URL(url);
+  return new Promise((resolve, reject) => {
+    const r = (u.protocol === "http:" ? http : https).request(u, {
+      method: "POST", timeout: 300_000,
+      headers: { ...headers, "Content-Type": req.headers.get("content-type"), "Content-Length": body.length },
+    }, (res) => {
+      const chunks = [];
+      res.on("data", (c) => chunks.push(c));
+      res.on("end", () => resolve({ status: res.statusCode, text: Buffer.concat(chunks).toString("utf8") }));
+      res.on("error", reject);
+    });
+    r.on("timeout", () => r.destroy(new Error("生图接口超时")));
+    r.on("error", reject);
+    r.end(body);
+  });
+}
 export { ImageError };
 
 async function edit(photo, prompt, { transparent }) {
@@ -34,9 +57,10 @@ async function edit(photo, prompt, { transparent }) {
   form.append("quality", config.imageQuality);
   form.append("background", transparent ? "transparent" : "opaque");
   form.append("output_format", "png");
-  const r = await fetch(`${config.openaiBase}/images/edits`, { method: "POST", headers: { Authorization: `Bearer ${config.openaiKey}` }, body: form });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) {
+  const r = await post(`${config.openaiBase}/images/edits`, form, { Authorization: `Bearer ${config.openaiKey}` });
+  let j = {};
+  try { j = JSON.parse(r.text); } catch {}
+  if (r.status < 200 || r.status >= 300 || !j?.data?.[0]?.b64_json) {
     const msg = j?.error?.message || `HTTP ${r.status}`;
     const e = new ImageError(msg);
     e.code = j?.error?.code;
@@ -109,5 +133,6 @@ export function explain(e) {
   if (e?.status === 429) return "生图服务现在太忙，过几分钟再试。";
   if (e?.code === "model_not_found") return "站点的生图模型暂时不可用，请联系站长。";
   if (e?.status === 401) return "服务器的生图密钥失效了，请联系站长。";
+  if (!(e instanceof ImageError)) return "连接生图服务时网络中断了，请重新上传试试。";
   return "生成失败：" + m.slice(0, 200);
 }

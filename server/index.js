@@ -189,10 +189,20 @@ async function cleanup() {
 setInterval(cleanup, 3600_000).unref();
 cleanup();
 
-// 重启时把卡在半路的任务标成失败
-for (const s of ["faces", "rendering"]) {
+// 重启时把卡在半路的任务标成失败，并退还次数
+{
   const { db } = await import("./db.js");
-  db.prepare("UPDATE jobs SET stage=?, error=? WHERE stage=?").run(s === "faces" ? "faces_failed" : "render_failed", "服务重启打断了这次生成，请重试", s);
+  for (const j of db.prepare("SELECT id, ip FROM jobs WHERE stage='faces'").all()) refundQuota(j.ip);
+  db.prepare("UPDATE jobs SET renders=MAX(0,renders-1) WHERE stage='rendering'").run();
+  for (const s of ["faces", "rendering"])
+    db.prepare("UPDATE jobs SET stage=?, error=? WHERE stage=?").run(s === "faces" ? "faces_failed" : "render_failed", "服务重启打断了这次生成，请重试", s);
 }
+
+// 兜底：undici 内部的流状态错误不该让整个服务退出（其他未知异常照常退出，由 Docker 拉起）
+process.on("uncaughtException", (e) => {
+  if (e?.code === "ERR_INVALID_STATE") { console.error("已忽略的内部流错误", e); return; }
+  console.error(e);
+  process.exit(1);
+});
 
 serve({ fetch: app.fetch, port: config.port, hostname: config.host }, (i) => console.log(`片尾工坊已启动：http://${config.host}:${i.port}`));
