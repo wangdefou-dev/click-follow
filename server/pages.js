@@ -53,7 +53,10 @@ ${script}
 
 // 首页演示视频放在 public/demo/（不进仓库），没有就不显示这一块
 const hasDemo = () => fs.existsSync(path.join(ROOT, "public/demo/douyin.mp4"));
-const hasDemoCovers = () => TEMPLATES.every((t) => fs.existsSync(path.join(ROOT, `public/demo/covers/${t.id}-h.jpg`)));
+// 首页封面示例：深色、亮色各挑一种，三个尺寸一排
+const DEMO_COVER_TPLS = [["side", "深色"], ["red", "亮色"]];
+const hasDemoCovers = () => DEMO_COVER_TPLS.every(([t]) => RATIOS.every((r) => fs.existsSync(path.join(ROOT, `public/demo/covers/${t}-${r.id}.jpg`))));
+const DEMO_SIZE = { h: [1280, 720], v: [540, 960], p: [600, 800] };
 const hasDemoFaces = () => FACES.every((f) => fs.existsSync(path.join(ROOT, `public/demo/faces/${f.id}.webp`)));
 
 export function homePage(q) {
@@ -85,8 +88,14 @@ ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div
   <h2>做出来是这样的</h2>
   ${hasDemoFaces() ? `<h3 class="demo-h">表情：一张照片 8 种表情</h3>
   <div class="demo-faces">${FACES.map((f) => `<figure><img class="zoom" src="/demo/faces/${f.id}.webp" alt="${f.label}" width="768" height="768" loading="lazy"><figcaption>${f.label}</figcaption></figure>`).join("")}</div>
-  ${hasDemoCovers() ? `<h3 class="demo-h">封面：输入标题，深浅六种版式</h3>
-  <div class="demo-covers">${TEMPLATES.map((t) => `<figure><img class="zoom" src="/demo/covers/${t.id}-h.jpg" alt="${t.label}封面示例" width="1280" height="720" loading="lazy"><figcaption>${t.label}</figcaption></figure>`).join("")}</div>` : ""}
+  ${hasDemoCovers() ? `<h3 class="demo-h">封面：输入标题，深浅六种版式，每种三个尺寸</h3>
+  ${DEMO_COVER_TPLS.map(([id, tone]) => {
+    const t = TEMPLATES.find((x) => x.id === id);
+    return `<p class="demo-cv-h">${t.label}<small>${tone}</small></p><div class="demo-covers">` + RATIOS.map((r) => {
+      const [w, h] = DEMO_SIZE[r.id];
+      return `<figure style="flex-grow:${(r.W / r.H).toFixed(4)}"><img class="zoom" src="/demo/covers/${id}-${r.id}.jpg" alt="${t.label}封面示例 ${r.label}" width="${w}" height="${h}" loading="lazy"><figcaption><b>${r.label}</b>${r.use}</figcaption></figure>`;
+    }).join("") + "</div>";
+  }).join("")}` : ""}
   <h3 class="demo-h">批量片尾：六个平台一次做好</h3>` : ""}
   <p class="muted" style="margin:0 0 16px">竖版给抖音、视频号、小红书，横版给 B站、YouTube、X。每个平台的引导动作都不一样。</p>
   <div class="demo">

@@ -157,3 +157,12 @@ details.more summary{cursor:pointer;font-weight:800}
 .cv-row{display:flex;gap:12px;align-items:stretch}
 .cv-row .card{box-sizing:content-box;flex-shrink:1;flex-basis:0;min-width:0}
 @media(max-width:680px){.cv-row{flex-wrap:wrap}.cv-row .card:first-child{flex-basis:calc(100% - 16px)}}
+/* 首页封面示例：三个尺寸按宽高比分宽度，等高 */
+.demo-covers{display:flex;gap:14px;align-items:flex-start}
+.demo-covers figure{flex-basis:0;flex-shrink:1;min-width:0}
+.demo-covers img{aspect-ratio:auto}
+.demo-covers figcaption{font-size:14px;font-weight:500;color:var(--muted);text-align:left;margin-top:8px;line-height:1.4}
+.demo-covers figcaption b{color:var(--ink);font-weight:700;margin-right:6px}
+.demo-cv-h{font-size:16px;font-weight:700;margin:20px 0 10px}.demo-cv-h small{color:var(--muted);font-weight:500;font-size:14px;margin-left:8px}
+.demo-covers+.demo-cv-h{margin-top:28px}
+@media(max-width:680px){.demo-covers{flex-wrap:wrap;gap:10px}.demo-covers figure:first-child{flex-basis:100%}.demo-covers figcaption{font-size:13px;margin-top:6px}}
