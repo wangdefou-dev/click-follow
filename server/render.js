@@ -138,15 +138,8 @@ export async function renderJob(jobDir, settings, onProgress) {
     onProgress(`正在渲染 ${++done}/${tasks.length}`);
   });
 
-  // 打包：视频 + 表情
-  onProgress("正在打包");
-  const pack = path.join(work, "_pack");
-  await fs.mkdir(path.join(pack, "视频"), { recursive: true });
-  await fs.mkdir(path.join(pack, "表情"));
-  for (const o of outputs) await fs.symlink(path.join(out, o.file), path.join(pack, "视频", o.file));
-  for (const f of await fs.readdir(path.join(jobDir, "faces"))) await fs.symlink(path.join(jobDir, "faces", f), path.join(pack, "表情", f));
-  await fs.rm(path.join(jobDir, "all.zip"), { force: true });
-  await run("zip", ["-0", "-r", "-q", path.join(jobDir, "all.zip"), "."], { cwd: pack });
+  // 打包交给下载时现打（index.js packAll），这里只让旧包失效
+  await fs.rm(path.join(jobDir, "bundle.zip"), { force: true });
   await fs.rm(work, { recursive: true, force: true });
 
   const order = Object.keys(PLATFORM);

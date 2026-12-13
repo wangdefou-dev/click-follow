@@ -119,10 +119,13 @@ export function studioPage(id) {
   <p class="status" id="status" style="margin-top:14px"></p>
   <div class="studio">
   <div class="studio-main">
-  <div class="step-tabs" role="tablist" id="stepTabs" hidden>
+  <div class="step-row" id="stepRow" hidden>
+  <div class="step-tabs" role="tablist" id="stepTabs">
     <button type="button" role="tab" data-step="faces" aria-selected="true"><span>1</span>表情包</button>
     <button type="button" role="tab" data-step="cover" aria-selected="false"><span>2</span>做封面</button>
     <button type="button" role="tab" data-step="end" aria-selected="false"><span>3</span>做片尾</button>
+  </div>
+  <a class="btn btn-line" id="allZip" href="/files/${id}/all.zip" download="片尾工坊-${id}.zip">全部打包下载</a>
   </div>
   <div id="paneFaces" role="tabpanel">
     <p class="muted" id="facesTip" hidden style="margin:0 0 16px">从你的照片做出的 8 个表情，封面和片尾都从这里挑。点图看大图，也可以单独下载。</p>
@@ -195,7 +198,7 @@ export function resultBlock(id, job) {
   };
   const v = job.outputs.filter((o) => o.orient === "v"), h = job.outputs.filter((o) => o.orient === "h");
   const faces = FACES.map((x) => `<div class="card"><div class="hd"><b>${esc(x.label)}</b><span></span><a class="chip" href="${f("faces/" + x.id + ".png")}" download="表情-${esc(x.label)}.png">下载</a></div><img class="zoom" src="${f("faces/" + x.id + ".png")}" alt="${esc(x.label)}" width="1024" height="1024" loading="lazy"></div>`).join("");
-  return `<div class="bar" style="margin-top:0"><a class="btn btn-accent" href="${f("all.zip")}" download="片尾工坊-${id}.zip">全部打包下载（${job.outputs.length} 个视频、${FACES.length} 张表情）</a></div>
+  return `<div class="bar" style="margin-top:0"><a class="btn btn-accent" href="${f("all.zip")}" download="片尾工坊-${id}.zip">全部打包下载（${FACES.length} 张表情${job.cover?.files?.length ? `、${job.cover.files.length} 张封面` : ""}、${job.outputs.length} 个片尾视频）</a></div>
 ${v.length ? `<h2 style="margin-top:28px;font-size:20px">竖版</h2><div class="g4">${v.map(vcard).join("")}</div>` : ""}
 ${h.length ? `<h2 style="margin-top:28px;font-size:20px">横版</h2><div class="g3">${h.map(vcard).join("")}</div>` : ""}
 <h2 style="margin-top:28px;font-size:20px">表情 <span class="muted small" style="font-weight:400">点图放大</span></h2><div class="g4">${faces}</div>`;

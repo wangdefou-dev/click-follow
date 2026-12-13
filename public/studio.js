@@ -138,13 +138,25 @@
     $("#cvGo").disabled = false; $("#cvState").textContent = "";
     if (!r.ok) return bad(j.error || "封面生成失败");
     drawCovers(j);
+    zipText(j);
     view("cover", "res", true);
   });
+
+  // 全部打包按钮：写明里面有什么
+  let zipCover = null, zipOuts = [];
+  function zipText(cover, outs) {
+    if (cover !== undefined) zipCover = cover;
+    if (outs) zipOuts = outs;
+    const parts = [`${faces.length} 表情`];
+    if (zipCover?.files?.length) parts.push(`${zipCover.files.length} 封面`);
+    if (zipOuts.length) parts.push(`${zipOuts.length} 视频`);
+    $("#allZip").innerHTML = `全部打包下载<small>${parts.join(" · ")}</small>`;
+  }
 
   // ---------- 两步：做封面 / 做片尾；每步分「填写」和「结果」两页 ----------
   let cur = "faces";
   const views = { cover: "set", end: "set" };
-  const toTop = () => $("#stepTabs").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  const toTop = () => $("#stepRow").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   function show() {
     $("#stepTabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.dataset.step === cur));
     $("#paneFaces").hidden = cur !== "faces";
@@ -175,7 +187,7 @@
     buildForm(j.settings);
     if (!stepped) { // 第一次进来：在出片或已有片尾就直接停在第二步
       stepped = true;
-      $("#stepTabs").hidden = false;
+      $("#stepRow").hidden = false;
       if (j.cover?.files?.length) views.cover = "res";
       if (j.stage === "rendering" || j.stage === "done") views.end = "res";
       $("#facesTip").hidden = $("#facesNext").hidden = false;
@@ -183,6 +195,7 @@
       step(j.stage === "rendering" || j.stage === "done" || j.stage === "render_failed" || location.hash === "#end" ? "end" : j.cover?.files?.length || location.hash === "#cover" ? "cover" : "faces");
     }
     $("#left").textContent = `这组表情还能出 ${j.rendersLeft} 次片尾`;
+    zipText(j.cover, j.stage === "done" ? j.outputs : []);
     $("#go").disabled = j.stage === "rendering" || j.rendersLeft <= 0;
     if (j.stage === "rendering") {
       status(esc(j.progress || "正在出片"), true);
@@ -196,6 +209,7 @@
       const html = await fetch(`/s/${id}`).then((r) => r.text());
       const box = new DOMParser().parseFromString(html, "text/html").querySelector("main .wrap");
       box.querySelector("h1")?.remove(); box.querySelector("p.muted")?.remove();
+      box.querySelector('a[href$="all.zip"]')?.closest(".bar")?.remove(); // 顶部已有全部打包
       $("#result").innerHTML = box.innerHTML;
       $("#endResT").innerHTML = `<a href="/s/${id}">打开成片页</a>，这个链接可以直接发给别人`;
       $("#endSeen").hidden = false;

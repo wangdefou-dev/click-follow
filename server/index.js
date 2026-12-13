@@ -11,10 +11,11 @@ import { bodyLimit } from "hono/body-limit";
 import { ROOT, config } from "./config.js";
 import { jobs, quota, quotaText, useQuota, refundQuota } from "./db.js";
 import { cutoutCached } from "./matte.js";
-import { FACE_IDS, PLATFORM } from "./platforms.js";
+import { FACES, FACE_IDS, PLATFORM } from "./platforms.js";
+import { zipStore } from "./zip.js";
 import { generateFaces, explain } from "./openai.js";
 import { renderJob, enqueue } from "./render.js";
-import { renderCovers, TITLE_MAX } from "./cover.js";
+import { renderCovers, TITLE_MAX, TEMPLATES, RATIOS } from "./cover.js";
 import { homePage, studioPage, sharePage, notFoundPage } from "./pages.js";
 
 const JOBS = path.join(config.dataDir, "jobs");
@@ -149,6 +150,7 @@ app.post("/api/jobs/:id/render", bodyLimit({ maxSize: 30 * 1024 * 1024, onError:
     try {
       const outputs = await renderJob(jobDir(id), { ...settings, voice }, (m) => jobs.set(id, { progress: m }));
       jobs.set(id, { stage: "done", outputs, progress: null });
+      await fsp.rm(path.join(jobDir(id), "bundle.zip"), { force: true });
     } catch (e) {
       console.error(id, e);
       jobs.set(id, { stage: "render_failed", progress: null, error: "出片失败：" + String(e.message || e).slice(0, 200) });
@@ -182,6 +184,7 @@ app.post("/api/jobs/:id/cover", bodyLimit({ maxSize: 16 * 1024 }), async (c) => 
     const list = await renderCovers({ face: facePng, cut }, path.join(jobDir(id), "covers"), { title, mark, tag });
     const cover = { title, mark, tag, face, files: list, v: Date.now() };
     jobs.set(id, { cover });
+    await fsp.rm(path.join(jobDir(id), "bundle.zip"), { force: true }); // 封面变了，旧包作废
     return c.json(cover);
   } catch (e) {
     console.error(id, "cover", e);
@@ -191,6 +194,28 @@ app.post("/api/jobs/:id/cover", bodyLimit({ maxSize: 16 * 1024 }), async (c) => 
   }
 });
 
+// ---------- 全部打包：表情 + 封面 + 片尾视频，有什么打什么，下载时现打并缓存 ----------
+const zipping = new Map();
+async function packAll(id) {
+  const dir = jobDir(id), zip = path.join(dir, "bundle.zip"); // 内部缓存名；旧版 all.zip 不含封面，不再用
+  if (await fsp.stat(zip).catch(() => null)) return zip;
+  if (!zipping.has(id)) zipping.set(id, (async () => {
+    const job = jobs.get(id), list = [];
+    const put = async (name, src) => { if (await fsp.stat(src).catch(() => null)) list.push({ name, path: src }); };
+    for (const f of FACES) await put(`表情/${f.label}.png`, path.join(dir, "faces", `${f.id}.png`));
+    await put("表情/头像.png", path.join(dir, "faces", "avatar.png"));
+    for (const x of job?.cover?.files || []) {
+      const t = TEMPLATES.find((t) => t.id === x.tpl), r = RATIOS.find((r) => r.id === x.ratio);
+      await put(`封面/${t?.label || x.tpl}-${r?.name || x.ratio}.jpg`, path.join(dir, "covers", x.file));
+    }
+    for (const o of job?.outputs || []) await put(`片尾视频/${o.file}`, path.join(dir, "out", o.file));
+    await zipStore(list, zip + ".tmp");
+    await fsp.rename(zip + ".tmp", zip);
+  })().finally(() => zipping.delete(id)));
+  await zipping.get(id);
+  return zip;
+}
+
 // ---------- 文件 ----------
 const TYPES = { ".mp4": "video/mp4", ".jpg": "image/jpeg", ".png": "image/png", ".zip": "application/zip" };
 app.get("/files/:id/:a/:b?", async (c) => {
@@ -198,13 +223,18 @@ app.get("/files/:id/:a/:b?", async (c) => {
   if (!ID.test(id)) return c.notFound();
   const rel = b ? `${a}/${b}` : a;
   if (!/^(all\.zip|faces\/[a-z]+\.png|covers\/[a-z]+-[a-z]\.jpg|out\/[^/]+\.(mp4|jpg))$/.test(rel)) return c.notFound();
-  const file = path.join(jobDir(id), rel);
+  const file = path.join(jobDir(id), rel === "all.zip" ? "bundle.zip" : rel);
   if (!file.startsWith(jobDir(id) + path.sep)) return c.notFound();
+  if (rel === "all.zip") {
+    const job = jobs.get(id);
+    if (!job || job.stage === "faces" || job.stage === "faces_failed") return c.notFound();
+    try { await packAll(id); } catch (e) { console.error(id, "zip", e); return c.text("打包失败，稍后再试", 500); }
+  }
   const st = await fsp.stat(file).catch(() => null);
   if (!st) return c.notFound();
   const type = TYPES[path.extname(file)] || "application/octet-stream";
   const range = c.req.header("range");
-  const headers = { "Content-Type": type, "Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600" };
+  const headers = { "Content-Type": type, "Accept-Ranges": "bytes", "Cache-Control": rel === "all.zip" ? "no-store" : "private, max-age=3600" };
   if (range && type === "video/mp4") {
     const [s, e] = range.replace("bytes=", "").split("-").map((x) => (x ? Number(x) : undefined));
     const start = s ?? 0, end = Math.min(e ?? st.size - 1, st.size - 1);
@@ -226,7 +256,7 @@ async function cleanup() {
     const st = await fsp.stat(path.join(jobDir(id), "out")).catch(() => null);
     if (st && st.mtimeMs > Date.now() - config.retainDays * 86400_000) continue;
     await fsp.rm(path.join(jobDir(id), "out"), { recursive: true, force: true });
-    await fsp.rm(path.join(jobDir(id), "all.zip"), { force: true });
+    for (const z of ["all.zip", "bundle.zip"]) await fsp.rm(path.join(jobDir(id), z), { force: true });
     const job = jobs.get(id);
     jobs.set(id, { outputs: [], ...(job?.stage === "done" ? { stage: "ready" } : {}) });
   }
