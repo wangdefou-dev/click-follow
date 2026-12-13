@@ -65,11 +65,11 @@ export function homePage(q) {
   const body = `
 <div class="wrap hero">
   <div>
-    <h1><span>一张照片</span><span><em>封面</em>和<em>片尾</em>都有了</span></h1>
-    <p class="lead"><span>8 种 YouTube 风格的表情人像</span><span>每期输入标题，封面三种尺寸一起出</span><span>六个平台的引导关注片尾，一次做好</span></p>
+    <h1><span>封面让人点开</span><span><em>片尾让人关注</em></span></h1>
+    <p class="lead"><span>传一张照片，先做出 8 种 YouTube 风格表情包</span><span>每期输入标题，六种版式、三个尺寸的封面一起出</span><span>六个平台的引导关注片尾，一次做好</span></p>
     <div class="steps">
-      <div class="step"><span class="no">01</span><h3>传照片</h3><p>正脸半身照效果最好</p></div>
-      <div class="step"><span class="no">02</span><h3>出封面图</h3><p>输入标题，三种尺寸</p></div>
+      <div class="step"><span class="no">01</span><h3>出表情包</h3><p>正脸半身照效果最好</p></div>
+      <div class="step"><span class="no">02</span><h3>做封面</h3><p>输入标题，六种版式</p></div>
       <div class="step"><span class="no">03</span><h3>做片尾</h3><p>六个平台一次做好</p></div>
     </div>
   </div>
@@ -104,8 +104,8 @@ ${hasDemo() ? `<section class="alt" style="margin-top:clamp(48px,6vw,88px)"><div
   </div>
 </div></section>` : ""}`;
   return layout({
-    title: "点开就关注：一张照片做 YouTube 风格封面图和各平台片尾",
-    desc: "上传一张本人照片，生成 8 种 YouTube 风格表情人像，每期输入标题就出三种尺寸的视频封面，再一次做好六个平台的引导关注片尾。免费开源。",
+    title: "点开就关注：一张照片做表情包、视频封面和各平台引导关注片尾",
+    desc: "封面让人点开，片尾让人关注。上传一张本人照片，生成 8 种 YouTube 风格表情包，每期输入标题出六种版式、三个尺寸的视频封面，再一次做好六个平台的引导关注片尾。免费开源。",
     path: "/", body,
     script: (config.turnstileSite ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : "") + '<script src="/home.js" defer></script>',
   });
