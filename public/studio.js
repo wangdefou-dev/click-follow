@@ -196,6 +196,8 @@
     }
     $("#left").textContent = `这组表情还能出 ${j.rendersLeft} 次片尾`;
     zipText(j.cover, j.stage === "done" ? j.outputs : []);
+    const nm = (j.settings?.platforms?.find((p) => p.name)?.name || "").replace(/[\\/:*?"<>|\s]+/g, "").slice(0, 24);
+    if (nm) $("#allZip").download = `${nm}-表情封面片尾.zip`;
     $("#go").disabled = j.stage === "rendering" || j.rendersLeft <= 0;
     if (j.stage === "rendering") {
       status(esc(j.progress || "正在出片"), true);

@@ -16,7 +16,7 @@ import { zipStore } from "./zip.js";
 import { generateFaces, explain } from "./openai.js";
 import { renderJob, enqueue } from "./render.js";
 import { renderCovers, TITLE_MAX, TEMPLATES, RATIOS } from "./cover.js";
-import { homePage, studioPage, sharePage, notFoundPage } from "./pages.js";
+import { homePage, studioPage, sharePage, notFoundPage, zipName } from "./pages.js";
 
 const JOBS = path.join(config.dataDir, "jobs");
 fs.mkdirSync(JOBS, { recursive: true });
@@ -235,6 +235,7 @@ app.get("/files/:id/:a/:b?", async (c) => {
   const type = TYPES[path.extname(file)] || "application/octet-stream";
   const range = c.req.header("range");
   const headers = { "Content-Type": type, "Accept-Ranges": "bytes", "Cache-Control": rel === "all.zip" ? "no-store" : "private, max-age=3600" };
+  if (rel === "all.zip") { const n = zipName(id, jobs.get(id)); headers["Content-Disposition"] = `attachment; filename="${encodeURIComponent(n)}"; filename*=UTF-8''${encodeURIComponent(n)}`; }
   if (range && type === "video/mp4") {
     const [s, e] = range.replace("bytes=", "").split("-").map((x) => (x ? Number(x) : undefined));
     const start = s ?? 0, end = Math.min(e ?? st.size - 1, st.size - 1);
