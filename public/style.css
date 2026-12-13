@@ -112,5 +112,5 @@ details.more summary{cursor:pointer;font-weight:800}
 .demo-faces figure{margin:0}.demo-faces img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:12px;background:#171415;cursor:zoom-in}
 .demo-faces figcaption{font-size:14px;color:var(--muted);text-align:center;margin-top:6px}
 .hero .step{padding:20px}.hero .step p{white-space:nowrap}
-.hero .drop{min-height:170px}
+.hero .drop{min-height:0;height:340px}.hero .drop img{max-height:270px;max-width:100%;object-fit:contain}
 @media(max-width:1180px){.hero .steps{grid-template-columns:1fr;gap:10px}.hero .step{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;padding:14px 18px;border-radius:14px}.hero .step h3{margin:0;font-size:16px}.hero .step p{grid-column:2;margin:2px 0 0;font-size:14px}}
