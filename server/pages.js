@@ -118,16 +118,18 @@ export function studioPage(id) {
   <h1 style="font-size:clamp(28px,3.4vw,42px)">你的<em>封面和片尾</em></h1>
   <p class="status" id="status" style="margin-top:14px"></p>
   <div class="studio">
-  <aside class="studio-side">
-    <h2 class="side-h">你的表情</h2>
-    <div class="faces" id="faces"></div>
-  </aside>
   <div class="studio-main">
   <div class="step-tabs" role="tablist" id="stepTabs" hidden>
-    <button type="button" role="tab" data-step="cover" aria-selected="true"><span>1</span>做封面</button>
-    <button type="button" role="tab" data-step="end" aria-selected="false"><span>2</span>做片尾</button>
+    <button type="button" role="tab" data-step="faces" aria-selected="true"><span>1</span>表情包</button>
+    <button type="button" role="tab" data-step="cover" aria-selected="false"><span>2</span>做封面</button>
+    <button type="button" role="tab" data-step="end" aria-selected="false"><span>3</span>做片尾</button>
   </div>
-  <div id="paneCover" role="tabpanel">
+  <div id="paneFaces" role="tabpanel">
+    <p class="muted" id="facesTip" hidden style="margin:0 0 16px">从你的照片做出的 8 个表情，封面和片尾都从这里挑。点图看大图，也可以单独下载。</p>
+    <div class="faces" id="faces"></div>
+    <div class="bar" id="facesNext" hidden><button type="button" class="btn btn-accent" data-goto="cover">下一步：做封面</button></div>
+  </div>
+  <div id="paneCover" role="tabpanel" hidden>
   <form id="coverForm" hidden>
     <p class="muted" style="margin:0 0 16px">填这期视频的标题，一次出深色、亮色六种版式，每种三个尺寸。不占生成次数，以后每期视频都可以回来做。</p>
     <div class="panel cover-panel">

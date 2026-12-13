@@ -17,7 +17,7 @@
     if (key === last) return;
     last = key;
     facesEl.innerHTML = faces.filter((f) => got.includes(f.id)).map((f) =>
-      `<div class="face"><img class="zoom" src="${img(f.id)}?v=${got.length}" alt="${esc(f.label)}" width="512" height="512"><span>${esc(f.label)}</span></div>`).join("");
+      `<div class="face"><img class="zoom" src="${img(f.id)}?v=${got.length}" alt="${esc(f.label)}" width="512" height="512"><span>${esc(f.label)}</span><a class="chip" href="${img(f.id)}" download="表情-${esc(f.label)}.png">下载</a></div>`).join("");
   }
 
   function buildForm(saved) {
@@ -142,16 +142,16 @@
   });
 
   // ---------- 两步：做封面 / 做片尾；每步分「填写」和「结果」两页 ----------
-  let cur = "cover";
+  let cur = "faces";
   const views = { cover: "set", end: "set" };
   const toTop = () => $("#stepTabs").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   function show() {
     $("#stepTabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.dataset.step === cur));
+    $("#paneFaces").hidden = cur !== "faces";
     $("#paneCover").hidden = cur !== "cover";
     $("#paneEnd").hidden = cur !== "end";
     $("#coverForm").hidden = views.cover !== "set"; $("#cvRes").hidden = views.cover !== "res";
     form.hidden = views.end !== "set"; $("#endRes").hidden = views.end !== "res";
-    document.querySelector(".studio").classList.toggle("wide", views[cur] === "res"); // 看结果时收起左边表情，给结果让出整行
   }
   function step(name, scroll) { cur = name; show(); if (scroll) toTop(); }
   function view(name, v, scroll) { cur = name; views[name] = v; show(); if (scroll) toTop(); }
@@ -178,7 +178,9 @@
       $("#stepTabs").hidden = false;
       if (j.cover?.files?.length) views.cover = "res";
       if (j.stage === "rendering" || j.stage === "done") views.end = "res";
-      step(j.stage === "rendering" || j.stage === "done" || j.stage === "render_failed" || location.hash === "#end" ? "end" : "cover");
+      $("#facesTip").hidden = $("#facesNext").hidden = false;
+      // 第一次进来停在做到的最后一步
+      step(j.stage === "rendering" || j.stage === "done" || j.stage === "render_failed" || location.hash === "#end" ? "end" : j.cover?.files?.length || location.hash === "#cover" ? "cover" : "faces");
     }
     $("#left").textContent = `这组表情还能出 ${j.rendersLeft} 次片尾`;
     $("#go").disabled = j.stage === "rendering" || j.rendersLeft <= 0;
