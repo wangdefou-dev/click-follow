@@ -47,6 +47,8 @@ npm run dev
 
 - `OPENAI_IMAGE_MODEL`、`OPENAI_IMAGE_QUALITY`：生图模型和质量。模型不支持透明背景时，会自动改成和片尾同色的纯色背景。
 - `PER_IP_DAILY`、`GLOBAL_DAILY`：每个 IP 每天、全站每天能生成几次表情，用来控制生图费用。
+- `PER_IP_TOTAL`：每个 IP 总共能免费生成几次，不按天重置；填了就代替 `PER_IP_DAILY`。
+- `CONTACT_NAME`、`CONTACT_URL`：次数用完后提示「想多试几次，可以联系 XX」，留空不提示。
 - `RETAIN_DAYS`：照片和成片保留几天。原照片在表情生成完就删除。
 - `TURNSTILE_SITE_KEY`、`TURNSTILE_SECRET_KEY`：可选，Cloudflare 人机验证。
 

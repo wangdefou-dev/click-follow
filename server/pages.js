@@ -4,6 +4,7 @@ import path from "node:path";
 import { ROOT, config } from "./config.js";
 import { FACES, PLATFORMS } from "./platforms.js";
 import { RATIOS, TEMPLATES, TITLE_MAX } from "./cover.js";
+import { quotaText } from "./db.js";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const REPO = "https://github.com/wangdefou-dev/outro-studio";
@@ -57,7 +58,7 @@ const hasDemoFaces = () => FACES.every((f) => fs.existsSync(path.join(ROOT, `pub
 
 export function homePage(q) {
   const ts = config.turnstileSite ? `<div class="cf-turnstile" data-sitekey="${esc(config.turnstileSite)}" data-theme="light" style="margin-top:12px"></div>` : "";
-  const left = q.ok ? `今天还能免费生成 ${Math.min(q.ipLeft, q.allLeft)} 次` : (q.allLeft <= 0 ? "今天的免费额度已经用完，明天再来" : "你今天的次数用完了，明天再来");
+  const left = quotaText(q, true);
   const body = `
 <div class="wrap hero">
   <div>

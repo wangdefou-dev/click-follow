@@ -9,7 +9,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { bodyLimit } from "hono/body-limit";
 import { ROOT, config } from "./config.js";
-import { jobs, quota, useQuota, refundQuota } from "./db.js";
+import { jobs, quota, quotaText, useQuota, refundQuota } from "./db.js";
 import { FACE_IDS, PLATFORM } from "./platforms.js";
 import { generateFaces, explain } from "./openai.js";
 import { renderJob, enqueue } from "./render.js";
@@ -80,7 +80,7 @@ app.post("/api/jobs", bodyLimit({ maxSize: (config.maxUploadMb + 1) * 1024 * 102
   if (form.consent !== "on") return c.json({ error: "请先确认这是你本人的照片" }, 400);
   if (!(await turnstileOk(form["cf-turnstile-response"], ip))) return c.json({ error: "人机验证没通过，刷新页面再试" }, 400);
   const q = quota(ip);
-  if (!q.ok) return c.json({ error: q.allLeft <= 0 ? "今天的免费额度已经用完，明天再来" : "你今天的次数用完了，明天再来" }, 429);
+  if (!q.ok) return c.json({ error: quotaText(q) }, 429);
   const file = form.photo;
   if (!(file instanceof File) || !file.size) return c.json({ error: "请选择一张照片" }, 400);
   const buf = Buffer.from(await file.arrayBuffer());

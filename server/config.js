@@ -15,6 +15,9 @@ export const config = {
   // 本地调试：不调 OpenAI，直接拿这个目录里的 png 当生成结果（文件名用表情 id，比如 point.png）
   mockDir: env("MOCK_IMAGES_DIR", ""),
   perIpDaily: num("PER_IP_DAILY", 2), // 每个 IP 每天能生成几次表情
+  perIpTotal: num("PER_IP_TOTAL", 0), // 每个 IP 总共能免费生成几次（不按天重置）；填了就代替 PER_IP_DAILY，0 表示不用
+  contactName: env("CONTACT_NAME", ""), // 次数用完后提示「联系 XX」，留空就不提示
+  contactUrl: env("CONTACT_URL", ""),
   globalDaily: num("GLOBAL_DAILY", 30), // 全站每天最多生成几次表情（控制生图费用）
   rendersPerJob: num("RENDERS_PER_JOB", 5), // 每组表情最多重新出几次片尾
   retainDays: num("RETAIN_DAYS", 7), // 片尾视频保留几天
