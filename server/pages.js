@@ -108,8 +108,13 @@ export function studioPage(id) {
 <section><div class="wrap">
   <h1 style="font-size:clamp(28px,3.4vw,42px)">你的<em>封面和片尾</em></h1>
   <p class="status" id="status" style="margin-top:14px"></p>
-  <div class="faces" id="faces" style="margin-top:18px"></div>
-  <form id="coverForm" hidden style="margin-top:40px">
+  <div class="studio">
+  <aside class="studio-side">
+    <h2 class="side-h">你的表情</h2>
+    <div class="faces" id="faces"></div>
+  </aside>
+  <div class="studio-main">
+  <form id="coverForm" hidden>
     <h2>做封面</h2>
     <p class="muted" style="margin:0 0 16px">填这期视频的标题，一次出深色、亮色六种版式，每种三个尺寸。不占生成次数，以后每期视频都可以回来做。</p>
     <div class="panel cover-panel">
@@ -148,6 +153,8 @@ export function studioPage(id) {
     <p class="err" id="err" hidden></p>
   </form>
   <div id="result" hidden style="margin-top:36px"></div>
+  </div>
+  </div>
 </div></section>`;
   return layout({
     title: "封面和片尾工作台 · 片尾工坊", desc: "查看生成的表情，输入标题一键出三种尺寸的视频封面，再填各平台账号名批量生成引导关注片尾。", path: `/j/${id}`, nav: "", body,

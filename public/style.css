@@ -129,3 +129,16 @@ details.more summary{cursor:pointer;font-weight:800}
 .demo-covers figure{margin:0}.demo-covers img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#171415;cursor:zoom-in}
 .demo-covers figcaption{font-size:18px;font-weight:600;color:var(--ink-2);text-align:center;margin-top:12px}
 @media(max-width:680px){.cv-row{grid-template-columns:1fr 1fr}.cv-row .card:first-child{grid-column:1/-1}.demo-covers{grid-template-columns:1fr}.demo-covers figcaption{font-size:14px;margin-top:6px}}
+
+/* 工作台：表情在左（滚动时固定），封面和片尾配置在右 */
+.studio{display:grid;grid-template-columns:300px minmax(0,1fr);gap:40px;align-items:start;margin-top:24px}
+.studio-side{position:sticky;top:88px}
+.studio-side .side-h{font-size:18px;margin:0 0 12px}
+.studio-side .faces{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio-main>form+form{margin-top:48px}
+.studio-main h2{margin-top:0}
+.studio-main .plats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio-main .cover-panel .pick{max-width:none}
+@media(max-width:900px){.studio{grid-template-columns:1fr;gap:32px}.studio-side{position:static}.studio-side .faces{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){.studio-main .plats{grid-template-columns:1fr}}
+.studio-side:has(.faces:empty) .side-h{display:none}
