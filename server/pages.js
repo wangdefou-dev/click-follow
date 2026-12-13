@@ -59,12 +59,12 @@ export function homePage(q) {
   const body = `
 <div class="wrap hero">
   <div>
-    <h1><span>一张照片，</span><span><em>封面</em>和<em>片尾</em>都有了</span></h1>
+    <h1><span>一张照片</span><span><em>封面</em>和<em>片尾</em>都有了</span></h1>
     <p class="lead"><span>8 张 YouTube 风格的封面表情人像</span><span>六个平台的引导关注片尾，一次做好</span><span>免费、开源</span></p>
     <div class="steps">
-      <div class="step"><span class="no">01</span><h3>传照片</h3><p>正脸、光线好的半身照效果最好。</p></div>
-      <div class="step"><span class="no">02</span><h3>YouTube 风格封面图</h3><p>惊讶、指向你、思考等 8 种大表情，单独下载就能做封面。</p></div>
-      <div class="step"><span class="no">03</span><h3>批量做片尾</h3><p>每个平台填账号名，竖版横版一次做好。</p></div>
+      <div class="step"><span class="no">01</span><h3>传照片</h3><p>正脸半身照效果最好</p></div>
+      <div class="step"><span class="no">02</span><h3>出封面图</h3><p>YouTube 风格大表情</p></div>
+      <div class="step"><span class="no">03</span><h3>做片尾</h3><p>六个平台一次做好</p></div>
     </div>
   </div>
   <form class="panel" id="up" autocomplete="off">
