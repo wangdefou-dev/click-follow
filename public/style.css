@@ -172,11 +172,10 @@ details.more summary{cursor:pointer;font-weight:800}
 .demo-cv-h{font-size:16px;font-weight:700;margin:20px 0 10px}.demo-cv-h small{color:var(--muted);font-weight:500;font-size:14px;margin-left:8px}
 .demo-covers+.demo-cv-h{margin-top:28px}
 @media(max-width:680px){.demo-covers{flex-wrap:wrap;gap:10px}.demo-covers figure:first-child{flex-basis:100%}.demo-covers figcaption{font-size:13px;margin-top:6px}}
-.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px;align-items:start}
+.faq{display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px}
 .faq details{background:var(--card);border-radius:16px;padding:18px 22px}
 .faq summary{cursor:pointer;font-weight:800;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";color:var(--accent);font-weight:800}
 .faq details[open] summary::after{content:"−"}
 .faq p{margin:10px 0 0;color:var(--ink-2);line-height:1.8}
-@media(max-width:780px){.faq{grid-template-columns:1fr}}
