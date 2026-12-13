@@ -1,5 +1,5 @@
 {
-  "name": "outro-studio",
+  "name": "click-follow",
   "version": "0.1.0",
   "description": "点开就关注：上传一张照片生成一组表情，填上各平台账号名，批量生成抖音、视频号、小红书、B站、YouTube、X 的引导关注片尾视频。",
   "type": "module",
@@ -24,6 +24,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/wangdefou-dev/outro-studio.git"
+    "url": "https://github.com/wangdefou-dev/click-follow.git"
   }
 }

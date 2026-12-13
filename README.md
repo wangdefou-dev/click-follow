@@ -39,8 +39,8 @@ Upload one photo, get 8 YouTube-style thumbnail portraits, make titled video cov
 需要 Docker，和一个 OpenAI API 密钥（生成表情用）。
 
 ```bash
-git clone https://github.com/wangdefou-dev/outro-studio.git
-cd outro-studio
+git clone https://github.com/wangdefou-dev/click-follow.git
+cd click-follow
 cp .env.example .env          # 填上 OPENAI_API_KEY
 docker build -t endcard-studio:latest .
 docker compose up -d          # 打开 http://127.0.0.1:4390
