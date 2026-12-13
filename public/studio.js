@@ -10,7 +10,7 @@
   const state = Object.fromEntries(plats.map((p) => [p.id, { on: true, name: "", desc: "", face: DEFAULT_FACE[p.id] || "point", touched: {} }]));
   let built = false, last = "";
 
-  const status = (html, spin) => (statusEl.innerHTML = (spin ? '<span class="spin"></span>' : "") + html);
+  const status = (html, spin) => (statusEl.innerHTML = (spin ? '<span class="spin"></span>' : "") + `<span>${html}</span>`);
 
   function drawFaces(got) {
     const key = got.join();
@@ -82,6 +82,9 @@
     const j = await r.json().catch(() => ({ error: r.status === 413 ? "录音文件太大了，剪短一点再传" : `服务器出错了（${r.status}），稍后再试` }));
     if (!r.ok) { $("#go").disabled = false; return fail(j.error || "出片失败"); }
     $("#fishKey").value = "";
+    $("#endSeen").hidden = true;
+    $("#result").innerHTML = '<p class="res-wait"><span class="spin"></span>正在出片，做好会自动显示在这里</p>';
+    view("end", "res", true);
     poll();
   });
   const fail = (m) => { err.textContent = m; err.hidden = false; };
@@ -98,8 +101,9 @@
         const file = `${t.id}-${r.id}.jpg`;
         return `<div class="card" style="flex-grow:${(r.W / r.H).toFixed(4)}"><div class="hd"><b>${esc(r.label)}</b><span></span><a class="chip" href="${f(file)}" download="${esc(base)}-${esc(t.label)}-${esc(r.name)}.jpg">下载</a></div>` +
           `<img class="zoom" src="${f(file)}" alt="${esc(t.label)} ${esc(r.label)}" width="${r.W}" height="${r.H}" loading="lazy"><p class="use">${esc(r.use)}</p></div>`;
-      }).join("") + "</div>").join("") +
-      `<div class="bar cv-next"><button type="button" class="btn btn-line" data-goto="end">下一步：做片尾</button></div>`;
+      }).join("") + "</div>").join("");
+    $("#cvResT").textContent = `「${c.title.replace(/\s+/g, " ")}」的封面，点图看大图`;
+    $("#cvSeen").hidden = false;
   }
   function buildCover(saved) {
     if (coverBuilt) return;
@@ -134,18 +138,28 @@
     $("#cvGo").disabled = false; $("#cvState").textContent = "";
     if (!r.ok) return bad(j.error || "封面生成失败");
     drawCovers(j);
-    $("#cvOut").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    view("cover", "res", true);
   });
 
-  // ---------- 两步：做封面 / 做片尾 ----------
-  function step(name, scroll) {
-    $("#stepTabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.dataset.step === name));
-    $("#paneCover").hidden = name !== "cover";
-    $("#paneEnd").hidden = name !== "end";
-    if (scroll) $("#stepTabs").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  // ---------- 两步：做封面 / 做片尾；每步分「填写」和「结果」两页 ----------
+  let cur = "cover";
+  const views = { cover: "set", end: "set" };
+  const toTop = () => $("#stepTabs").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  function show() {
+    $("#stepTabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.dataset.step === cur));
+    $("#paneCover").hidden = cur !== "cover";
+    $("#paneEnd").hidden = cur !== "end";
+    $("#coverForm").hidden = views.cover !== "set"; $("#cvRes").hidden = views.cover !== "res";
+    form.hidden = views.end !== "set"; $("#endRes").hidden = views.end !== "res";
+    document.querySelector(".studio").classList.toggle("wide", views[cur] === "res"); // 看结果时收起左边表情，给结果让出整行
   }
+  function step(name, scroll) { cur = name; show(); if (scroll) toTop(); }
+  function view(name, v, scroll) { cur = name; views[name] = v; show(); if (scroll) toTop(); }
   $("#stepTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-step]"); if (b) step(b.dataset.step); });
-  document.addEventListener("click", (e) => { const b = e.target.closest("[data-goto]"); if (b) step(b.dataset.goto, true); });
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-goto]"); if (g) return step(g.dataset.goto, true);
+    const v = e.target.closest("[data-view]"); if (v) { const [n, w] = v.dataset.view.split(":"); view(n, w, true); }
+  });
   let stepped = false;
 
   async function poll() {
@@ -162,18 +176,27 @@
     if (!stepped) { // 第一次进来：在出片或已有片尾就直接停在第二步
       stepped = true;
       $("#stepTabs").hidden = false;
+      if (j.cover?.files?.length) views.cover = "res";
+      if (j.stage === "rendering" || j.stage === "done") views.end = "res";
       step(j.stage === "rendering" || j.stage === "done" || j.stage === "render_failed" || location.hash === "#end" ? "end" : "cover");
     }
     $("#left").textContent = `这组表情还能出 ${j.rendersLeft} 次片尾`;
     $("#go").disabled = j.stage === "rendering" || j.rendersLeft <= 0;
-    if (j.stage === "rendering") { status(esc(j.progress || "正在出片"), true); return setTimeout(poll, 2500); }
-    if (j.stage === "render_failed") { status(esc(j.error)); return; }
+    if (j.stage === "rendering") {
+      status(esc(j.progress || "正在出片"), true);
+      $("#result").innerHTML = `<p class="res-wait"><span class="spin"></span>${esc(j.progress || "正在出片")}，做好会自动显示在这里</p>`;
+      $("#endResT").textContent = "";
+      return setTimeout(poll, 2500);
+    }
+    if (j.stage === "render_failed") { status(esc(j.error)); fail(j.error); if (views.end === "res") view("end", "set"); return; }
     if (j.stage === "done") {
-      status(`片尾做好了。<a href="/s/${id}">打开成片页</a>，这个链接可以直接发给别人（${videoDays} 天内有效）`);
+      status(`片尾做好了，${videoDays} 天内有效，过期前记得下载。`);
       const html = await fetch(`/s/${id}`).then((r) => r.text());
       const box = new DOMParser().parseFromString(html, "text/html").querySelector("main .wrap");
       box.querySelector("h1")?.remove(); box.querySelector("p.muted")?.remove();
-      $("#result").innerHTML = box.innerHTML; $("#result").hidden = false;
+      $("#result").innerHTML = box.innerHTML;
+      $("#endResT").innerHTML = `<a href="/s/${id}">打开成片页</a>，这个链接可以直接发给别人`;
+      $("#endSeen").hidden = false;
       return;
     }
     status(`表情做好了，保存到 ${keep}。收藏这个页面，以后每期视频都能回来做封面。`);

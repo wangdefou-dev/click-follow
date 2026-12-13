@@ -140,11 +140,14 @@ export function studioPage(id) {
       </div>
       <span class="field"><span>用哪个表情</span></span>
       <div class="pick" id="cvFace"></div>
-      <div class="bar" style="margin-top:16px"><button class="btn btn-accent" id="cvGo">生成封面</button><button type="button" class="btn btn-line" data-goto="end">下一步：做片尾</button><span class="muted small" id="cvState"></span></div>
+      <div class="bar" style="margin-top:16px"><button class="btn btn-accent" id="cvGo">生成封面</button><button type="button" class="btn btn-line" data-view="cover:res" id="cvSeen" hidden>看上次的封面</button><button type="button" class="btn btn-line" data-goto="end">下一步：做片尾</button><span class="muted small" id="cvState"></span></div>
       <p class="err" id="cvErr" hidden></p>
     </div>
-    <div id="cvOut"></div>
   </form>
+  <div id="cvRes" hidden>
+    <div class="res-bar"><button type="button" class="btn btn-line" data-view="cover:set">← 改标题</button><p class="res-t" id="cvResT"></p><button type="button" class="btn btn-accent" data-goto="end">下一步：做片尾</button></div>
+    <div id="cvOut"></div>
+  </div>
   </div>
   <div id="paneEnd" role="tabpanel" hidden>
   <form id="cfg" hidden>
@@ -163,10 +166,13 @@ export function studioPage(id) {
       </div>
       <label class="field"><span>录音文件（MP3、WAV、M4A）</span><input id="sample" type="file" accept="audio/*"></label>
     </details>
-    <div class="bar"><button class="btn btn-accent" id="go">生成片尾</button><span class="muted small" id="left"></span></div>
+    <div class="bar"><button class="btn btn-accent" id="go">生成片尾</button><button type="button" class="btn btn-line" data-view="end:res" id="endSeen" hidden>看上次的片尾</button><span class="muted small" id="left"></span></div>
     <p class="err" id="err" hidden></p>
   </form>
-  <div id="result" hidden style="margin-top:36px"></div>
+  <div id="endRes" hidden>
+    <div class="res-bar"><button type="button" class="btn btn-line" data-view="end:set">← 改设置</button><p class="res-t" id="endResT"></p><button type="button" class="btn btn-line" data-goto="cover">回去做封面</button></div>
+    <div id="result"></div>
+  </div>
   </div>
   </div>
   </div>
