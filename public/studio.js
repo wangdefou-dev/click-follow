@@ -210,6 +210,8 @@
       const box = new DOMParser().parseFromString(html, "text/html").querySelector("main .wrap");
       box.querySelector("h1")?.remove(); box.querySelector("p.muted")?.remove();
       box.querySelector('a[href$="all.zip"]')?.closest(".bar")?.remove(); // 顶部已有全部打包
+      const fh = [...box.querySelectorAll("h2")].find((h) => h.textContent.startsWith("表情")); // 表情在第一步看
+      if (fh) { fh.nextElementSibling?.remove(); fh.remove(); }
       $("#result").innerHTML = box.innerHTML;
       $("#endResT").innerHTML = `<a href="/s/${id}">打开成片页</a>，这个链接可以直接发给别人`;
       $("#endSeen").hidden = false;
