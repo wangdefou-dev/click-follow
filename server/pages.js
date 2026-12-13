@@ -69,10 +69,10 @@ export function homePage(q) {
   </div>
   <form class="panel" id="up" autocomplete="off">
     <h2>上传照片</h2>
-    <p class="muted small" style="margin:0 0 14px">JPG、PNG 或 WebP，不超过 ${config.maxUploadMb}MB。只能用你本人的照片。</p>
+    <p class="muted small" style="margin:0 0 14px">JPG、PNG 或 WebP，不超过 ${config.maxUploadMb}MB</p>
     <label class="drop" id="drop"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
       <span id="dropText"><b>点这里选照片</b><br><span class="muted small">也可以直接拖进来</span></span></label>
-    <label class="check"><input type="checkbox" name="consent" required>这是我本人的照片，我同意用它生成封面表情和片尾视频。</label>
+    <label class="check"><input type="checkbox" name="consent" required>这是我本人的照片，同意用来生成封面和片尾。</label>
     ${ts}
     <div class="bar"><button class="btn btn-accent" ${q.ok ? "" : "disabled"}>开始生成</button><span class="muted small">${left}</span></div>
     <p class="err" id="err" hidden></p>

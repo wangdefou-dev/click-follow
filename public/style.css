@@ -6,7 +6,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 -apple-syst
 a{color:inherit}
 img,video{max-width:100%}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-header.top{border-bottom:1px solid var(--line);background:var(--paper)}
+header.top{background:var(--paper)}
 header.top .wrap{display:flex;align-items:center;gap:24px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:18px}
 .brand svg{width:28px;height:28px}
@@ -26,7 +26,7 @@ h3{font-size:18px;margin:0}
 .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
 section{padding:clamp(48px,6vw,88px) 0}
 section.alt{background:var(--paper-2)}
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start;padding-top:clamp(56px,8vw,112px)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;align-items:start;padding-top:clamp(56px,8vw,112px)}
 /* 首屏标题间距以 year.defou.ai 为准：两行各自成块、行高 1.5，导语隔 36px，下一块隔 40px */
 .hero h1{font-size:clamp(40px,4.7vw,62px);line-height:1.5;letter-spacing:-.01em}
 .hero h1 span{display:block}
@@ -111,4 +111,6 @@ details.more summary{cursor:pointer;font-weight:800}
 .demo-faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .demo-faces figure{margin:0}.demo-faces img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:12px;background:#171415;cursor:zoom-in}
 .demo-faces figcaption{font-size:14px;color:var(--muted);text-align:center;margin-top:6px}
-@media(max-width:680px){.hero .steps{gap:10px}.hero .step{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;padding:14px 18px;border-radius:14px}.hero .step h3{margin:0;font-size:16px}.hero .step p{grid-column:2;margin:2px 0 0;font-size:14px}}
+.hero .step{padding:20px}.hero .step p{white-space:nowrap}
+.hero .drop{min-height:170px}
+@media(max-width:1180px){.hero .steps{grid-template-columns:1fr;gap:10px}.hero .step{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;padding:14px 18px;border-radius:14px}.hero .step h3{margin:0;font-size:16px}.hero .step p{grid-column:2;margin:2px 0 0;font-size:14px}}
