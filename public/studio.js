@@ -9,6 +9,7 @@
   const DEFAULT_FACE = { douyin: "point", shipinhao: "wave", xiaohongshu: "heart", bilibili: "thumb", youtube: "laugh", x: "point" };
   const state = Object.fromEntries(plats.map((p) => [p.id, { on: true, name: "", desc: "", face: DEFAULT_FACE[p.id] || "point", touched: {} }]));
   let built = false, last = "";
+  let coverBuilt = false, coverFace = "think";
 
   const status = (html, spin) => (statusEl.innerHTML = (spin ? '<span class="spin"></span>' : "") + html);
 
@@ -17,8 +18,30 @@
     if (key === last) return;
     last = key;
     facesEl.innerHTML = faces.filter((f) => got.includes(f.id)).map((f) =>
-      `<div class="face"><img class="zoom" src="${img(f.id)}?v=${got.length}" alt="${esc(f.label)}" width="512" height="512"><span>${esc(f.label)}</span></div>`).join("");
+      `<div class="face" data-face="${f.id}"><button type="button" class="face-pick" aria-pressed="false" aria-label="封面用${esc(f.label)}"><img src="${img(f.id)}?v=${got.length}" alt="${esc(f.label)}" width="512" height="512"></button>` +
+      `<span>${esc(f.label)}</span><em>封面</em><button type="button" class="face-zoom" data-zoom="${img(f.id)}?v=${got.length}" aria-label="放大看${esc(f.label)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div>`).join("");
+    markFace();
   }
+  // 左边表情的选中状态跟着封面用的表情走（表情做好、能做封面以后才显示）
+  function markFace() {
+    if (!coverBuilt) return;
+    facesEl.classList.add("picking");
+    $("#sideTip").hidden = false;
+    facesEl.querySelectorAll(".face").forEach((el) => {
+      const on = el.dataset.face === coverFace;
+      el.classList.toggle("on", on);
+      el.querySelector(".face-pick").setAttribute("aria-pressed", on);
+    });
+    const f = faces.find((x) => x.id === coverFace);
+    $("#cvFace").innerHTML = `封面用：<b>${esc(f ? f.label : coverFace)}</b>，点「你的表情」里的图换一个`;
+  }
+  facesEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".face-pick");
+    if (!b) return;
+    if (!coverBuilt) return b.closest(".face").querySelector(".face-zoom").click(); // 还不能做封面时，点图就是放大
+    coverFace = b.closest(".face").dataset.face;
+    markFace();
+  });
 
   function buildForm(saved) {
     if (built) return;
@@ -87,7 +110,6 @@
   const fail = (m) => { err.textContent = m; err.hidden = false; };
 
   // ---------- 封面 ----------
-  let coverBuilt = false, coverFace = "think";
   function drawCovers(c) {
     if (!c?.files?.length) return;
     const f = (name) => `/files/${id}/covers/${name}?v=${c.v}`;
@@ -107,15 +129,7 @@
       $("#cvTitle").value = saved.title; $("#cvMark").value = saved.mark || ""; $("#cvTag").value = saved.tag || "";
       coverFace = saved.face;
     }
-    const pick = () => ($("#cvFace").innerHTML = faces.map((f) =>
-      `<button type="button" data-face="${f.id}" aria-pressed="${f.id === coverFace}" title="${esc(f.label)}"><img src="${img(f.id)}" alt="${esc(f.label)}" width="56" height="56"></button>`).join(""));
-    pick();
-    $("#cvFace").addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-face]");
-      if (!b) return;
-      coverFace = b.dataset.face;
-      $("#cvFace").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    });
+    markFace();
     drawCovers(saved);
     $("#coverForm").hidden = false;
   }

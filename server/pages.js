@@ -110,7 +110,7 @@ export function studioPage(id) {
   <p class="status" id="status" style="margin-top:14px"></p>
   <div class="studio">
   <aside class="studio-side">
-    <h2 class="side-h">你的表情</h2>
+    <h2 class="side-h">你的表情<small id="sideTip" hidden>点一下选封面用的</small></h2>
     <div class="faces" id="faces"></div>
   </aside>
   <div class="studio-main">
@@ -125,8 +125,7 @@ export function studioPage(id) {
           <label class="field"><span>小标签（选填，比如期数、栏目名）</span><input id="cvTag" maxlength="16" placeholder="比如：得否实测"></label>
         </div>
       </div>
-      <span class="field"><span>用哪个表情</span></span>
-      <div class="pick" id="cvFace"></div>
+      <p class="cv-face" id="cvFace"></p>
       <div class="bar" style="margin-top:16px"><button class="btn btn-accent" id="cvGo">生成封面</button><span class="muted small" id="cvState"></span></div>
       <p class="err" id="cvErr" hidden></p>
     </div>
