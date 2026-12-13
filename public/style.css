@@ -142,3 +142,5 @@ details.more summary{cursor:pointer;font-weight:800}
 @media(max-width:900px){.studio{grid-template-columns:1fr;gap:32px}.studio-side{position:static}.studio-side .faces{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:680px){.studio-main .plats{grid-template-columns:1fr}}
 .studio-side:has(.faces:empty) .side-h{display:none}
+/* 做片尾：每个平台的表情选择排成 4×2 */
+.plat .pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
