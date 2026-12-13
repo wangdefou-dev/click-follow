@@ -1,7 +1,7 @@
 # 片尾工坊：默认在 bos 上原生构建（scripts/deploy.sh），也可 --local 在 Mac 构建后上传
 FROM node:24-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ffmpeg zip ca-certificates fonts-noto-cjk \
+      ffmpeg ca-certificates fonts-noto-cjk \
     && rm -rf /var/lib/apt/lists/*
 # 渲染用 chrome-headless-shell（Playwright 的构建同时有 x86 和 ARM 版）
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
