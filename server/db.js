@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, ip TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, ip));
 `);
 
-const today = () => new Date().toISOString().slice(0, 10);
+// 按北京时间划分自然日，零点重置
+const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 export function quota(ip) {
   const d = today();
   const total = config.perIpTotal > 0;
